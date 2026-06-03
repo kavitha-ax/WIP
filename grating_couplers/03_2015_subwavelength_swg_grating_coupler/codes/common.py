@@ -83,18 +83,22 @@ def evaluate_check(results: dict, chk: dict) -> dict:
     tol = chk.get("tolerance")
     ttype = chk.get("tolerance_type", "abs")
 
-    passed = None
-    delta = None
-    if twin is not None and paper is not None:
-        delta = twin - paper
-        if tol is None:
-            passed = None  # qualitative / informational check
-        elif ttype == "rel":
-            passed = abs(delta) <= tol * abs(paper)
-        elif ttype == "abs_or_rel":
-            passed = (abs(delta) <= tol) or (abs(delta) <= 0.05 * abs(paper))
-        else:  # "abs"
-            passed = abs(delta) <= tol
+    delta = (twin - paper) if (twin is not None and paper is not None) else None
+
+    if tol is None:
+        # Explicitly informational (non-gating) check — never gates pass/fail.
+        passed = None
+    elif twin is None or paper is None:
+        # Gating check (tolerance set) but the KPI is missing from results.json
+        # (or no paper_value to compare): this is a FAILURE, not informational —
+        # a missing result must never let CI report success.
+        passed = False
+    elif ttype == "rel":
+        passed = abs(delta) <= tol * abs(paper)
+    elif ttype == "abs_or_rel":
+        passed = (abs(delta) <= tol) or (abs(delta) <= 0.05 * abs(paper))
+    else:  # "abs"
+        passed = abs(delta) <= tol
 
     return {
         "check": chk["name"],
