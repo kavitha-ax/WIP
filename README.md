@@ -49,9 +49,10 @@ A typical PR code submission should then include:
 3. A json file that contains the rubrics for validation `validation.json`
 4. Code files that run the simulation & check the outputs based on these specifications
 5. A Marimo notebook `digital_twin.py`
-6. (Optionally) A markdown file with further explanations `README.md`
-7. (Optionally) An additional substructure, e.g. `category/number_year_title/figure_1`
-8. An update to this README
+6. An `extras` folder that contains the results from paper parsing (md text, figures, ...)
+7. (Optionally) A markdown file with further explanations `README.md`
+8. (Optionally) An additional substructure, e.g. `category/number_year_title/figure_1`
+9. An update to this README
 
 ## Annotators and their github handle
 
