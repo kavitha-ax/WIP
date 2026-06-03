@@ -62,8 +62,8 @@ A typical PR code submission should then include:
 
 | Domain | Count |
 |--------|-------|
-| [Grating couplers (GC)](#grating-couplers) | 10 |
-| [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 10 |
+| [Grating couplers (GC)](#grating-couplers) | 0 |
+| [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 0 |
 
 ## Grating couplers
 
