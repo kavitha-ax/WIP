@@ -38,6 +38,12 @@ def _():
 def _(R, mo):
     _h = R.headline()
     _c = R.validation_pass_counts()
+    # Defensive formatting: a partial run / stale cache may leave a value None;
+    # show "n/a" rather than crashing the cell on a None.__format__(".2f").
+    def _db(v):
+        return f"{v:.2f} dB" if isinstance(v, (int, float)) else "n/a"
+    _robust, _paper, _meas = (_db(_h["flagship_eta_dB_robust"]),
+                              _db(_h["paper_eta_dB"]), _db(_h["paper_measured_dB"]))
     mo.md(
         rf"""
         # Benedikovic 2015 — subwavelength SWG grating coupler (digital twin)
@@ -54,10 +60,10 @@ def _(R, mo):
         **loaded from committed results** — the notebook runs **no** simulations.
 
         **Headline.** The flagship apodized coupler with a backside mirror
-        reproduces to **{_h['flagship_eta_dB_robust']:.2f} dB** (robust mirror) against
-        the paper's predicted **{_h['paper_eta_dB']:.2f} dB** and the measured
-        **{_h['paper_measured_dB']:.2f} dB** — sub-decibel, as titled. Across the four
-        design stages, **{_c['passed']}/{_c['total']} gating validation checks pass**.
+        reproduces to **{_robust}** (robust mirror) against the paper's predicted
+        **{_paper}** and the measured **{_meas}** — sub-decibel, as titled. Across
+        the four design stages, **{_c['passed']}/{_c['total']} gating validation
+        checks pass**.
 
         > Verification = *“are we solving the equations right?”* (source-to-code).
         > Validation = *“are we solving the right equations?”* (code-to-reality).

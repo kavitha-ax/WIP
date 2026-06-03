@@ -77,12 +77,13 @@ def fig_longitudinal(stage: S.StageParams, n_zoom: int = 4):
     for i in range(g.n_periods):
         tooth_len = g.tooth_lengths[i]
         trench_len = g.trench_lengths[i]
-        # Si tooth
-        axo.add_patch(mpatches.Rectangle((x0[i], 0), tooth_len, S.T_SI, facecolor=C_SI))
-        # homogenized SWG trench, coloured by its n_SWG
+        # period = [SWG trench | Si tooth] with the trench FIRST (matches gc_specs
+        # / gc_fdtd / fig_fig1a_sideview): homogenized SWG trench, coloured by n_SWG
         axo.add_patch(mpatches.Rectangle(
-            (x0[i] + tooth_len, 0), trench_len, S.T_SI,
+            (x0[i], 0), trench_len, S.T_SI,
             facecolor=_swg_color(g.nswg_trench[i]), edgecolor="none"))
+        # Si tooth
+        axo.add_patch(mpatches.Rectangle((x0[i] + trench_len, 0), tooth_len, S.T_SI, facecolor=C_SI))
     axo.set_xlim(-2.2, L + 0.5)
     axo.set_ylim(-0.15, 0.55)
     axo.set_title(f"{g.label}\nLongitudinal device layer (homogenized SWG trenches "
@@ -124,23 +125,25 @@ def fig_longitudinal(stage: S.StageParams, n_zoom: int = 4):
     axz.add_patch(mpatches.Rectangle((-2.0, 0), 2.0, S.T_SI, facecolor=C_SI))
     # device layer teeth + trenches
     for i in range(n_zoom):
-        axz.add_patch(mpatches.Rectangle((x0[i], 0), g.tooth_lengths[i], S.T_SI,
-                                         facecolor=C_SI))
-        axz.add_patch(mpatches.Rectangle((x0[i] + g.tooth_lengths[i], 0),
-                                         g.trench_lengths[i], S.T_SI,
+        # SWG trench first, then Si tooth (matches the simulated geometry)
+        axz.add_patch(mpatches.Rectangle((x0[i], 0), g.trench_lengths[i], S.T_SI,
                                          facecolor=_swg_color(g.nswg_trench[i])))
+        axz.add_patch(mpatches.Rectangle((x0[i] + g.trench_lengths[i], 0),
+                                         g.tooth_lengths[i], S.T_SI, facecolor=C_SI))
     # dimension annotations on period 1
     yb = S.T_SI + 0.18
     axz.annotate("", xy=(x0[0], yb), xytext=(x0[0] + g.period_lengths[0], yb),
                  arrowprops=dict(arrowstyle="<->", color="k", lw=0.8))
     axz.text(x0[0] + g.period_lengths[0] / 2, yb + 0.04,
              f"Λ_z = {g.period_lengths[0]*1e3:.0f} nm", ha="center", fontsize=8)
-    axz.annotate("", xy=(x0[0], -0.12), xytext=(x0[0] + g.tooth_lengths[0], -0.12),
+    # Si-tooth segment (the DC_z fill fraction) sits AFTER the trench
+    axz.annotate("", xy=(x0[0] + g.trench_lengths[0], -0.12),
+                 xytext=(x0[0] + g.period_lengths[0], -0.12),
                  arrowprops=dict(arrowstyle="<->", color="w", lw=0.8))
-    axz.text(x0[0] + g.tooth_lengths[0] / 2, -0.10,
-             f"Si\nDC_z={S.DC_Z*100:.0f}%", ha="center", va="bottom",
+    axz.text(x0[0] + g.trench_lengths[0] + g.tooth_lengths[0] / 2, -0.10,
+             f"Si tooth\nDC_z={S.DC_Z*100:.0f}%", ha="center", va="bottom",
              fontsize=7, color="w")
-    axz.text(x0[0] + g.tooth_lengths[0] + g.trench_lengths[0] / 2, S.T_SI / 2,
+    axz.text(x0[0] + g.trench_lengths[0] / 2, S.T_SI / 2,
              "SWG\n(n_SWG)", ha="center", va="center", fontsize=6.5)
     # tilted-fiber arrow indicating radiation angle
     xc = xz_end * 0.6
@@ -255,14 +258,15 @@ def fig_explicit_top(stage: S.StageParams, n_y: int = 5, n_zoom: int = 6):
         tooth_len = g.tooth_lengths[i]
         trench_len = g.trench_lengths[i]
         pillar = g.pillar_widths_y[i]
-        # tooth: full-y Si bar
-        ax.add_patch(mpatches.Rectangle((x0[i], 0), tooth_len, y_extent, facecolor=C_SI))
-        # trench: Si pillars (one per sub-period), air holes between
+        # period = [SWG trench | Si tooth] with the trench FIRST (matches the
+        # simulated geometry). SWG trench: Si pillars (one per sub-period), air
+        # holes between.
         for k in range(n_y):
             yc = (k + 0.5) * S.LAMBDA_SWG
             ax.add_patch(mpatches.Rectangle(
-                (x0[i] + tooth_len, yc - pillar / 2), trench_len, pillar,
-                facecolor=C_SI))
+                (x0[i], yc - pillar / 2), trench_len, pillar, facecolor=C_SI))
+        # Si tooth: full-y Si bar
+        ax.add_patch(mpatches.Rectangle((x0[i] + trench_len, 0), tooth_len, y_extent, facecolor=C_SI))
     # sub-period guide lines
     for k in range(n_y + 1):
         ax.axhline(k * S.LAMBDA_SWG, color="0.7", lw=0.4)
