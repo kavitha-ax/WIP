@@ -1,0 +1,28 @@
+{
+  "stage": "stage_0_nswg",
+  "title": "SWG effective-index synthesis (n_SWG)",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2",
+  "purpose": "Source-to-code rubric for the most consequential parameter: the homogenized trench index n_SWG that every later stage depends on. This is a LOCAL mode-solve / analysis stage (no cloud FDTD). It computes the fundamental TE slab-mode index of the lateral SWG cross-section and contrasts it with the 0th-order Rytov EMT, then carries the OPERATIONAL value forward.",
+  "method": "tidy3d ModeSolver (local, no cloud). Lateral SWG cross-section: a 220 nm Si pillar of width (Lambda_SWG - G) on a semi-infinite SiO2 cladding, air above, periodic in the lateral sub-pitch; TE fundamental mode at 1550 nm -> n_eff = n_SWG. Swept over the apodization hole widths G in 104..194 nm.",
+  "inputs": {
+    "cross_section": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper Sec. 2"},
+      "Lambda_SWG": {"value": 450, "unit": "nm", "source": "paper Sec. 2 (lateral sub-pitch)"},
+      "G_uniform": {"value": 171, "unit": "nm", "source": "paper Sec. 2 (uniform hole width)"},
+      "G_apodization_range": {"value": "104 .. 194", "unit": "nm", "source": "paper Sec. 2"},
+      "cladding": {"value": "semi-infinite SiO2 (the Si handle sits 3 um away under the BOX and is EM-irrelevant for the device-layer mode)", "unit": "-", "source": "model setup"}
+    },
+    "operating_point": {
+      "lambda0": {"value": 1550, "unit": "nm", "source": "paper Sec. 2"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 2"}
+    },
+    "equations": {
+      "Rytov_EMT_0th_TE": "n_TE^2 = f*n_Si^2 + (1-f)*n_air^2, f = 1 - G/Lambda_SWG. Over-estimates n_SWG (Lambda_SWG/lambda ~ 1/3 is near-wavelength, not deep-subwavelength); used only as an upper-bound context value."
+    }
+  },
+  "sim_params": {
+    "builder": "modesolver",
+    "module": "nswg_methods",
+    "note": "Local, no cloud. `run_stage.py --run` recomputes the synthesis spread via nswg_methods.compute() (Rytov EMT + tidy3d slab/microstructure mode solves) and writes results.json."
+  }
+}

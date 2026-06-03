@@ -1,0 +1,33 @@
+{
+  "stage": "stage_4_apodized_mirror",
+  "title": "Apodized grating + backside Al mirror, theta = 27 deg (flagship)",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2-3 / Fig. 3-4",
+  "purpose": "Source-to-code rubric for the sub-decibel flagship. Same apodized grating as stage 3, but a back-side membrane etch adds an Al mirror under the BOX that recycles the substrate-bound power: air | Si grating | BOX (3 um) | Al | air. The only material loss in the whole problem is this Al film.",
+  "method": "Decoupled 2-D longitudinal FDTD (stage 3 grating) + dispersive Al mirror (Rakic-Lorentz-Drude 1998). FDTD gotcha: dispersive Al must stay finite in x (out of the x-PML, which would diverge); the 10 nm film needs ~2 nm vertical mesh and Courant 0.5.",
+  "inputs": {
+    "grating": {"value": "identical to stage_3_apodized_no_mirror", "unit": "-", "source": "paper Sec. 2"},
+    "mirror": {
+      "material": {"value": "Al (Rakic-Lorentz-Drude 1998)", "unit": "-", "source": "paper Sec. 3"},
+      "t_Al_nominal": {"value": 10, "unit": "nm", "source": "paper Sec. 3 (nominal backside mirror thickness)"},
+      "placement": {"value": "directly below the 3 um BOX (membrane cavity)", "unit": "-", "source": "paper Sec. 3"}
+    },
+    "modeling_note": "The default sim_params use the LITERAL nominal 10 nm Al. Aluminium's skin depth at 1550 nm is ~8 nm, so a literal 10 nm film is genuinely ~7% lossy (an over-pessimistic outlier). The fabricated device was MEASURED at -0.69 dB, i.e. behaved as a robust near-lossless mirror; the defensible twin result is therefore the robust-mirror value (results.json -> robust_mirror / mirror_models). Set sim_params.t_al = 0.050 for the robust ~50 nm film, or sim_params.pec_mirror = true for the lossless PEC upper bound.",
+    "source_and_operating_point": {
+      "lambda0": {"value": 1550, "unit": "nm", "source": "paper Sec. 2"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 2"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "paper Sec. 2"}
+    }
+  },
+  "sim_params": {
+    "builder": "apodized_mirror_variants",
+    "dc_z": 0.55,
+    "min_steps": 30,
+    "variants": {
+      "literal_10nm_Al": {"t_al": 0.010, "pec_mirror": false},
+      "robust_50nm_Al": {"t_al": 0.050, "pec_mirror": false},
+      "PEC_lossless": {"t_al": 0.010, "pec_mirror": true}
+    },
+    "period_lengths": [0.751, 0.761667, 0.772333, 0.783, 0.793667, 0.804333, 0.815, 0.825667, 0.836333, 0.847, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81],
+    "nswg_trench": [2.8, 2.7333, 2.6667, 2.6, 2.5333, 2.4667, 2.4, 2.3333, 2.2667, 2.2, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4]
+  }
+}

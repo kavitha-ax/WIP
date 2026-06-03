@@ -1,0 +1,44 @@
+{
+  "stage": "stage_3_apodized_no_mirror",
+  "title": "Apodized grating, theta = 27 deg, no mirror",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2 / Fig. 3",
+  "purpose": "Source-to-code rubric. Apodization tapers the coupling strength to shape the upward beam toward the fiber's Gaussian, raising the mode overlap and the efficiency. Periods 1-10 chirp the lateral hole width G 104 -> 194 nm (so n_SWG falls 2.80 -> 2.20) while the longitudinal pitch chirps 751 -> 847 nm to HOLD theta = 27 deg; periods 11-25 are the uniform-27 deg tail. The chirp must vary BOTH n_SWG and Lambda_z (a common failure mode is chirping only one).",
+  "method": "Decoupled 2-D longitudinal FDTD with explicit per-period arrays (homogenized trenches).",
+  "inputs": {
+    "materials": {
+      "n_Si": {"value": 3.476, "unit": "-", "source": "paper Sec. 2"},
+      "n_SiO2": {"value": 1.444, "unit": "-", "source": "paper Sec. 2"},
+      "n_air": {"value": 1.0, "unit": "-", "source": "paper Sec. 2"}
+    },
+    "layer_stack": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper Sec. 2"},
+      "t_BOX": {"value": 3.0, "unit": "um", "source": "paper Sec. 2 (fixed)"},
+      "substrate": {"value": "semi-infinite c-Si (no mirror)", "unit": "-", "source": "paper Sec. 2"}
+    },
+    "apodization": {
+      "n_apodized_periods": {"value": 10, "unit": "-", "source": "paper Sec. 2"},
+      "n_uniform_tail_periods": {"value": 15, "unit": "-", "source": "paper Sec. 2"},
+      "n_periods_total": {"value": 25, "unit": "-", "source": "paper Sec. 2"},
+      "G_chirp": {"value": "104 -> 194", "unit": "nm", "source": "paper Sec. 2 (hole-width chirp, periods 1-10)"},
+      "n_SWG_chirp": {"value": "2.80 -> 2.20", "unit": "-", "source": "paper Sec. 2 (from the G chirp via stage-0 synthesis)"},
+      "Lambda_z_chirp": {"value": "751 -> 847", "unit": "nm", "source": "paper Sec. 2 (holds theta = 27 deg along the chirp)"},
+      "tail": {"value": "Lambda_z = 810 nm, n_SWG = 2.40 (uniform-27 deg reference)", "unit": "-", "source": "paper Sec. 2"},
+      "DC_z": {"value": 0.55, "unit": "-", "source": "Si-tooth fill fraction (FDTD-validated)"},
+      "Lambda_SWG": {"value": 450, "unit": "nm", "source": "paper Sec. 2 (constant)"}
+    },
+    "source_and_operating_point": {
+      "lambda0": {"value": 1550, "unit": "nm", "source": "paper Sec. 2"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 2"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "paper Sec. 2"}
+    }
+  },
+  "sim_params": {
+    "builder": "apodized",
+    "dc_z": 0.55,
+    "add_mirror": false,
+    "min_steps": 30,
+    "period_lengths": [0.751, 0.761667, 0.772333, 0.783, 0.793667, 0.804333, 0.815, 0.825667, 0.836333, 0.847, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81, 0.81],
+    "nswg_trench": [2.8, 2.7333, 2.6667, 2.6, 2.5333, 2.4667, 2.4, 2.3333, 2.2667, 2.2, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4],
+    "hole_widths_G_nm": [104, 114, 124, 134, 144, 154, 164, 174, 184, 194, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171]
+  }
+}

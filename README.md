@@ -63,7 +63,7 @@ A typical PR code submission should then include:
 
 | Domain | Count |
 |--------|-------|
-| [Grating couplers (GC)](#grating-couplers) | 0 |
+| [Grating couplers (GC)](#grating-couplers) | 1 |
 | [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 0 |
 
 ## Grating couplers
@@ -72,6 +72,7 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
+| 3 | Subwavelength index engineered surface grating coupler with sub-decibel efficiency for 220-nm SOI (Benedikovic 2015) | @frankschae | ✅ Complete — 20/20 gating checks | [folder](grating_couplers/03_2015_subwavelength_swg_grating_coupler/) · [notebook](grating_couplers/03_2015_subwavelength_swg_grating_coupler/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Decoupled-2D method; 5 stages (0–4) + Figs 2a/2b/3a/3b + blue-shift; tidy3d primary, fdtdx cross-check (±0.3 dB) |
 
 ## Mach-Zehnder modulators
 

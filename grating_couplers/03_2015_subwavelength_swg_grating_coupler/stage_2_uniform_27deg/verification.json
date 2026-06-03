@@ -1,0 +1,42 @@
+{
+  "stage": "stage_2_uniform_27deg",
+  "title": "Uniform grating, angle-optimised theta = 27 deg, no mirror",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2 / Fig. 2",
+  "purpose": "Source-to-code rubric. Identical to stage 1 except the longitudinal pitch is increased so the grating radiates at 27 deg, which flips the BOX-substrate reflection in phase (constructive at the fixed 3 um BOX) and roughly doubles efficiency WITHOUT a mirror. The SAME n_SWG = 2.40 must reproduce both stage 1 and stage 2 (cross-validation).",
+  "method": "Decoupled 2-D longitudinal FDTD (see stage 1).",
+  "inputs": {
+    "materials": {
+      "n_Si": {"value": 3.476, "unit": "-", "source": "paper Sec. 2"},
+      "n_SiO2": {"value": 1.444, "unit": "-", "source": "paper Sec. 2"},
+      "n_air": {"value": 1.0, "unit": "-", "source": "paper Sec. 2"}
+    },
+    "layer_stack": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper Sec. 2"},
+      "t_BOX": {"value": 3.0, "unit": "um", "source": "paper Sec. 2 (fixed)"},
+      "substrate": {"value": "semi-infinite c-Si (no mirror)", "unit": "-", "source": "paper Sec. 2"}
+    },
+    "grating_geometry": {
+      "Lambda_z": {"value": 810, "unit": "nm", "source": "paper Sec. 2 (sets theta = 27 deg)"},
+      "n_periods": {"value": 25, "unit": "-", "source": "paper Sec. 2"},
+      "DC_z": {"value": 0.55, "unit": "-", "source": "Si-tooth fill fraction (FDTD-validated)"},
+      "Lambda_SWG": {"value": 450, "unit": "nm", "source": "paper Sec. 2"},
+      "G": {"value": 171, "unit": "nm", "source": "paper Sec. 2"},
+      "n_SWG": {"value": 2.40, "unit": "-", "source": "paper Sec. 2 / stage 0 (same as stage 1)"}
+    },
+    "source_and_operating_point": {
+      "lambda0": {"value": 1550, "unit": "nm", "source": "paper Sec. 2"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 2"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "paper Sec. 2"}
+    },
+    "kpi_definitions": "Same as stage 1: input-referenced powers; best-fit-tilt angle; Snyder-Love fiber overlap; eta = P_up * overlap."
+  },
+  "sim_params": {
+    "builder": "uniform",
+    "period_um": 0.810,
+    "n_swg": 2.40,
+    "dc_z": 0.55,
+    "n_periods": 25,
+    "add_mirror": false,
+    "min_steps": 20
+  }
+}
