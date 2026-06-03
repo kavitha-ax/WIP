@@ -71,16 +71,6 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
-| 1 | [Design Principles of Apodized Grating Couplers](link) | @Frank Schaefer | Completed - Tin Duck | GitHubNotebook | | Tin Duck |
-| 2 | [01_2004_Compact_efficient_broadband_grating_coupler_for_silicon-on-insulator_waveguides](link) | | | | | |
-| 3 | [02_2010_High-efficiency_fiber-to-chip_grating_couplers_realized_using_an_advanced_CMOS-compatible_Silicon-On-Insulator_platform](link) | @Frank Schaefer | Complete notebook / Rubric needs to be done | GitHub Notebook | | |
-| 4 | [03_2015_Subwavelength_index_engineered_surface_grating_coupler_with_sub-decibel_efficiency_for_220-nm_silicon-on-insulator_waveguides](link) | @Frank Schaefer | Complete | GitHubNotebook, [Rubric (Overleaf)](https://www.overleaf.com/1327891758jmgkmtpfkwqk#72f12e) | | |
-| 5 | [04_2017_High-efficiency_grating-couplers-demonstration_of_a_new_design_strategy](link) | | | GitHubNotebook | | |
-| 6 | [05_2020_Grating_Couplers_on_Silicon_Photonics_Design_Principles,_Emerging_Trends_and_Practical_Issues](link) | | | GitHubNotebook | | |
-| 7 | [06_2022_High-efficiency_broadband_grating_couplers_for_silicon_hybrid_plasmonic_waveguide](link) | | | GitHubNotebook | | |
-| 8 | [07_2024_High-Efficiency_Metamaterial-Engineered_Grating_Couplers_for_Silicon_Nitride_Photonics](link) | | | GitHubNotebook | | |
-| 9 | [10_2024_Inverse_Designed_Grating_Coupler_With_Low_Loss_and_High_Bandwidth_on_LNOI_Platform.pdf](link) | | | GitHubNotebook | | |
-| 10 | [11_2024_Low-loss_grating_coupler_with_a_gradient_index-matching_subwavelength_structure](link) | | | GitHubNotebook | | |
 
 ## Mach-Zehnder modulators
 
@@ -88,13 +78,3 @@ Sub-folder: <https://drive.google.com/drive/folders/1IZK7Q47J4yfgvl5ngHmRVG_gZ-a
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
-| 1 | [00_Analysis of Segmented Traveling-Wave Optical Modulators - Li et al. - 2004.pdf](link) | | | [Drive folder](https://drive.google.com/drive/folders/1IZK7Q47J4yfgvl5ngHmRVG_gZ-a3VYZz) | | |
-| 2 | [00.1_High-speed Traveling-Wave Electroabsorption Modulators - Chiu.pdf](link) | | | GitHubNotebook | | |
-| 3 | [01_High-Speed_Silicon_Modulator_With_Slow-Wave_Electrodes_and_Fully_Independent_Differential_Drive.pdf](link) | | | GitHubNotebook | | |
-| 4 | [02_Design and characterization of a 30-GHz bandwidth low-power silicon TWMZI.pdf](link) | | | GitHubNotebook | | |
-| 5 | [03_Design of transmission line driven slot waveguide - Witzens.pdf; Alam et al. - 2021 - Net 220 Gbps/λ IMDD Transmission in O-Band and C-Band With Silicon Photonic Traveling-Wave MZM.pdf](link) | | | GitHubNotebook | | |
-| 6 | [Bruynsteen et al. - 110 GHz GeSi Electroabsorption Modulator on a 300mm SiPh Platform Enabling High-Density 400G/lane IM.pdf](link) | | | GitHubNotebook | | |
-| 7 | [Ding et al. - 2012 - Ultra-low-power carrier-depletion Mach-Zehnder silicon optical modulator.pdf](link) | | | GitHubNotebook | | |
-| 8 | [Han et al. - 2023 - Slow-light silicon modulator with 110-GHz bandwidth.pdf](link) | | | GitHubNotebook | | |
-| 9 | | | | GitHubNotebook | | |
-| 10 | | | | GitHubNotebook | | |
