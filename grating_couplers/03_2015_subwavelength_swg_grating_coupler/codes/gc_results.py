@@ -221,22 +221,30 @@ def verification_summary_rows() -> list[dict]:
         v = _load(ROOT / name / "verification.json")
         sp = v.get("sim_params", {})
         builder = sp.get("builder", "—")
+        is_apodized = builder in ("apodized", "apodized_mirror_variants")
+        has_mirror = builder == "apodized_mirror_variants" or sp.get("add_mirror", False)
+        uses_dcz = builder in ("uniform", "apodized", "apodized_mirror_variants")
         if builder == "uniform":
-            geom = f"Λ_z={sp['period_um']*1e3:.0f} nm, n_SWG={sp['n_swg']:.2f}, NP={sp.get('n_periods',25)}"
-        elif builder == "apodized":
+            geom = f"Λ_z={sp['period_um']*1e3:.0f} nm, n_SWG={sp['n_swg']:.2f}, NP={sp.get('n_periods', 25)}"
+            if sp.get("add_mirror"):
+                geom += ", +Al mirror"
+        elif is_apodized:
             pl = sp.get("period_lengths", [])
             nsw = sp.get("nswg_trench", [])
             geom = (f"Λ_z {pl[0]*1e3:.0f}→{pl[9]*1e3:.0f} nm (tail {pl[-1]*1e3:.0f}), "
-                    f"n_SWG {nsw[0]:.2f}→{nsw[9]:.2f}, NP={len(pl)}"
-                    + (", +Al mirror" if sp.get("add_mirror") else ""))
-        else:
+                    f"n_SWG {nsw[0]:.2f}→{nsw[9]:.2f}, NP={len(pl)}")
+            if has_mirror:
+                geom += ", +Al mirror (10/50 nm + PEC variants)"
+        elif builder == "modesolver":
             geom = "lateral SWG mode solve (local)"
+        else:
+            geom = builder
+        method = "TE mode solve" if builder == "modesolver" else "2-D longitudinal FDTD"
         rows.append({
             "Stage": label,
-            "method": {"uniform": "2-D longitudinal FDTD", "apodized": "2-D longitudinal FDTD",
-                       "modesolver": "TE mode solve"}.get(builder, builder),
+            "method": method,
             "key inputs (paper-given)": geom,
-            "DC_z": "0.55 (Si-tooth fill)" if builder in ("uniform", "apodized") else "—",
+            "DC_z": f"{sp.get('dc_z', 0.55):.2f} (Si-tooth fill)" if uses_dcz else "—",
             "reference": v.get("reference", "").split(",")[-1].strip(),
         })
     return rows
