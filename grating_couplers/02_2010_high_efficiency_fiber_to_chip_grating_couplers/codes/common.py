@@ -203,7 +203,7 @@ def run_stage_main(stage_dir: str | Path, argv: list[str] | None = None) -> bool
             print(f"    [--run] rebuilding ({sp.get('builder')}) and submitting to cloud…")
             fresh = gc_fdtd.run_from_verification(
                 vrf, data_path=here / "_fdtd_data.hdf5",
-                task_name=f"benedikovic_{here.name}")
+                task_name=f"dt_{here.name}")
             # Merge into any existing results so hand-curated context blocks
             # (e.g. stage-4's mirror-model comparison) survive a re-run.
             results = load_json(results_path)

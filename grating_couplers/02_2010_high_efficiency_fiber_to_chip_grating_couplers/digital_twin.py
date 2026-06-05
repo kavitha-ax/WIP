@@ -348,14 +348,20 @@ def _(R, mo):
 @app.cell
 def _(R, mo):
     _h = R.headline()
+
+    def _db(v):
+        return f"{v:.2f} dB" if isinstance(v, (int, float)) else "n/a"
+
     mo.md(
         rf"""
         ### Summary
 
         At the paper's nominal inputs the twin reproduces the **peak efficiency**
-        ({_h['twin_ce_dB_70']:.2f} dB vs −1.6 dB), the **1-dB / 3-dB bandwidths**, the
-        **λc(Λ) near-linear trend**, and the **DC ≈ 35 % optimum** of Fig. 4. The
-        residuals are understood, not mysterious:
+        ({_db(_h['twin_ce_dB_70'])} vs −1.6 dB measured), the **1-dB / 3-dB
+        bandwidths**, and the **near-linear λc(Λ) trend** of Fig. 4. The duty-cycle
+        optimum is reproduced as a **broad maximum** but sits one step low (twin
+        DC ≈ 0.30 vs the paper's 0.35, on a flat ≤0.04 dB plateau). The residuals
+        are understood, not mysterious:
 
         - **Central wavelength.** The +67 nm shift at nominal etch is governed by the
           grating effective index, which depends on the etch depth — unobservable from
