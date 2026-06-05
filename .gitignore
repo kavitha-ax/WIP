@@ -215,10 +215,12 @@ marimo/_lsp/
 __marimo__/
 
 # Digital-twin --run artifacts (regenerated cloud-FDTD data; not committed)
+*.hdf5
 _fdtd_data*.hdf5
 *_data.hdf5
 grating_couplers/**/_batch_*/
 grating_couplers/**/_fdtd_data/
+grating_couplers/**/_calib_*/
 
 # Digital-twin env files: never commit the real secret; DO commit the non-secret
 # .env and the example (the global ".env" rule above would otherwise hide them).

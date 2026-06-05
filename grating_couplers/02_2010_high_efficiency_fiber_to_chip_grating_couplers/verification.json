@@ -1,0 +1,57 @@
+{
+  "stage": "baseline",
+  "title": "Best uniform a-Si-overlay grating coupler (Lambda=690 nm, DC=35%)",
+  "reference": "Vermeulen et al., Opt. Express 18(17), 18278 (2010), Sec. 3 / 4",
+  "purpose": "Source-to-code rubric: every geometry / material / source input is paper-given (Sec. 3 fabrication + Sec. 4 measurement conditions) or an explicitly-marked assumption. The runner rebuilds the simulation from sim_params and must reproduce the validation.json outputs. This paper has a single design (one best operating point + the Fig. 4 parameter sweeps), so the twin is a single stage; the sweeps live in figures/ and the etch/material calibration in cross_validation/.",
+  "method": "2-D FDTD in (x, z), y invariant. The 220 nm c-Si waveguide carries a 160 nm a-Si overlay; a deep etch through the a-Si reaching 70 nm into the c-Si defines the slits (tooth = 220 nm c-Si + 160 nm a-Si; trench = 150 nm c-Si only). The slab TE0 mode is injected by a ModeSource (output-coupling configuration); the upward near field is overlapped with a tilted Gaussian fiber mode (Snyder & Love overlap integral) in post, scaled by an applied finite-width lateral mode-overlap correction xi ~ 0.97 (a ~0.13 dB MODELING approximation, NOT a paper value). The paper does not state its own simulation method or tool (it reports ~80% simulated coupling efficiency for this grating type, Sec. 2, ref. [9]); this FDTD model is the twin's faithful reconstruction, not a transcription of the paper's solver.",
+  "inputs": {
+    "materials": {
+      "n_cSi": {"value": 3.476, "unit": "-", "source": "standard c-Si telecom value @1530 nm; engine uses dispersive Palik (1.45-1.62 um). The paper names crystalline Si but gives NO index value."},
+      "n_aSi": {"value": 3.48, "unit": "-", "source": "PECVD a-Si:H telecom value; constant n (no dispersive library variant in band). The paper names the a-Si overlay but gives NO index value."},
+      "n_SiO2": {"value": 1.444, "unit": "-", "source": "standard SiO2 telecom value @1530 nm; engine uses dispersive Palik. The paper names the buried oxide but gives NO index value."},
+      "n_fluid": {"value": 1.46, "unit": "-", "source": "ASSUMED (~silica); the paper applies index-matching fluid (Sec. 4) but gives NO index value. Low-sensitivity knob (cross_validation/ case F: 1.46->1.40 shifts lambda_c only ~+3 nm)."}
+    },
+    "layer_stack": {
+      "h_cSi": {"value": 220, "unit": "nm", "source": "paper Sec. 3 (crystalline-Si device layer)"},
+      "o_overlay": {"value": 160, "unit": "nm", "source": "paper Sec. 3 (a-Si overlay)"},
+      "e_etch": {"value": 70, "unit": "nm", "source": "paper Sec. 3 (deep etch into the c-Si; nominal)"},
+      "t_BOX": {"value": 2.0, "unit": "um", "source": "paper Sec. 3 (buried oxide)"},
+      "trench_cSi": {"value": 150, "unit": "nm", "source": "derived (h - e; a-Si removed in the trench)"},
+      "tooth_stack": {"value": 380, "unit": "nm", "source": "derived (h + o; unetched tooth)"},
+      "substrate": {"value": "semi-infinite c-Si", "unit": "-", "source": "paper Sec. 3"}
+    },
+    "grating_geometry": {
+      "Lambda": {"value": 690, "unit": "nm", "source": "paper Sec. 4 (best design period)"},
+      "duty_cycle": {"value": 0.35, "unit": "-", "source": "paper Sec. 4/5 (optimal; unetched Si-tooth fraction)"},
+      "n_periods": {"value": 22, "unit": "-", "source": "MODELING choice (not paper-given); 22 x 690 nm = 15.18 um grating, longer than the ~10 um fiber footprint so the radiated near field is fully captured"},
+      "width": {"value": 15, "unit": "um", "source": "paper Sec. 2 (optimal waveguide width; basis for the xi finite-width correction)"},
+      "first_tooth": {"value": "uniform teeth (first-tooth narrowing NOT modeled)", "unit": "-", "source": "paper Sec. 3 designs the first tooth narrower for mask-misalignment robustness and states it does NOT affect the coupling efficiency if narrower than the subsequent teeth; the twin uses a uniform grating accordingly"}
+    },
+    "source_and_operating_point": {
+      "lambda0": {"value": 1530, "unit": "nm", "source": "paper Sec. 4 (measured central wavelength)"},
+      "theta": {"value": 13, "unit": "deg", "source": "paper Sec. 4 (fiber tilt from surface normal)"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 4"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "ASSUMED standard SMF-28 mode-field diameter at 1550 nm; the paper states 'single-mode fiber' with NO numeric MFD"},
+      "excitation": {"value": "fundamental access-waveguide TE0 slab mode, +x", "unit": "-", "source": "model setup"}
+    },
+    "kpi_definitions": {
+      "coupling_efficiency": "Snyder-Love power overlap of the upward-radiated near field with a tilted Gaussian fiber mode (assumed MFD = 10.4 um), both fields unit-power-normalized, scaled by the applied finite-width correction xi ~ 0.97 (modeling approximation); the fiber lateral position is optimized once (mimics experimental fiber alignment).",
+      "central_wavelength": "argmax of CE(lambda).",
+      "bandwidth": "contiguous width where CE_dB >= peak - 1 dB (1-dB BW) or - 3 dB (3-dB BW).",
+      "directionality": "upward power fraction = |flux_up| / (|flux_up| + |flux_down|) from the planar flux monitors."
+    }
+  },
+  "sim_params": {
+    "builder": "baseline",
+    "period_um": 0.690,
+    "duty_cycle": 0.35,
+    "t_etch_csi": 0.070,
+    "n_periods": 22,
+    "theta_deg": 13.0,
+    "mfd": 10.4,
+    "n_fluid": 1.46,
+    "min_steps_per_wvl": 25,
+    "n_freqs": 121,
+    "bandwidth": 0.250
+  }
+}
