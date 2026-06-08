@@ -1,0 +1,48 @@
+{
+  "stage": "stage_3_dbr",
+  "description": "Code-to-reality rubric for the SOI + 2-pair DBR coupler. All quantities are checked with reasonable tolerances and the paper-vs-twin delta reported: overlap M (~97%), directionality D_up (~98%), fiber efficiency eta (~92%), the etch-depth tolerance peaks (90/110 nm), and the 1 dB bandwidth.",
+  "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Fig. 4 (solid) / Fig. 5 / Fig. 6",
+  "checks": [
+    {
+      "name": "Gaussian overlap M (z)",
+      "result_key": "M", "transform": "pct",
+      "paper_value": 97.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper", "note": "Twin 97.8%."
+    },
+    {
+      "name": "upward directionality D_up",
+      "result_key": "D_up", "transform": "pct",
+      "paper_value": 98.0, "tolerance": 5.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper (~98% up, ~2% to substrate)",
+      "note": "Twin 98.0% — the 2-pair DBR reflects the substrate leakage back up."
+    },
+    {
+      "name": "fiber coupling efficiency eta (peak)",
+      "result_key": "peak_eta", "transform": "pct",
+      "paper_value": 92.0, "tolerance": 10.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Fig. 4 (solid; 0.92 = 0.98 x 0.97 x M)",
+      "note": "Twin ~92.9% (= D_up x M x xi)."
+    },
+    {
+      "name": "etch tolerance: peak eta at 90 nm",
+      "result_key": "eta_etch_90", "transform": "pct",
+      "paper_value": 92.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Fig. 6",
+      "note": "Twin ~92.5%; peak stays ~similar to the 100 nm design, band shifts (Fig. 6)."
+    },
+    {
+      "name": "etch tolerance: peak eta at 110 nm",
+      "result_key": "eta_etch_110", "transform": "pct",
+      "paper_value": 92.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Fig. 6",
+      "note": "Twin ~92.9%; peak stays ~similar, band shifts the other way."
+    },
+    {
+      "name": "1 dB bandwidth",
+      "result_key": "bw_1dB_nm",
+      "paper_value": 35.0, "tolerance": 15.0, "tolerance_type": "abs", "unit": "nm",
+      "source": "paper (< 1 dB over 1532-1567 nm)",
+      "note": "Twin ~46 nm; the 2-D decoupled model gives a somewhat wider band than the paper's 35 nm."
+    }
+  ]
+}

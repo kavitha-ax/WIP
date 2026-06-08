@@ -147,9 +147,16 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# macOS
+.DS_Store
+
 # Environments
 .env
 .envrc
+# Never commit real secrets; the per-twin `.env` (non-secret) is force-tracked below.
+.env.secrets
+*.env.secrets
+!grating_couplers/**/.env
 .venv
 env/
 venv/

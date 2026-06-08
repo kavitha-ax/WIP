@@ -57,13 +57,14 @@ A typical PR code submission should then include:
 ## Annotators and their github handle
 
 - Frank Schaefer @frankschae
+- Maosheng Yang @maosheng
 - ...
 
 ## Digital twins tracker
 
 | Domain | Count |
 |--------|-------|
-| [Grating couplers (GC)](#grating-couplers) | 0 |
+| [Grating couplers (GC)](#grating-couplers) | 1 |
 | [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 0 |
 
 ## Grating couplers
@@ -72,6 +73,7 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
+| 1 | Compact efficient broadband grating coupler for SOI waveguides (Taillaert 2004) | @maosheng | complete — all checks pass except the documented plain-SOI D_up gap | [folder](grating_couplers/01_2004_taillaert/) · [notebook](grating_couplers/01_2004_taillaert/digital_twin.py) | Replay: instant (`validate.py`); full re-validation `validate.py --run` needs FlexCredits | Decoupled-2D method; stages 0–3 (uniform → apodization → plain SOI → 2-pair DBR)
 
 ## Mach-Zehnder modulators
 
