@@ -12,11 +12,11 @@ The GA maximizes the 2-D coupling $\eta_{2D}=D_\mathrm{up}\,M$ at $\lambda_0$ ov
 
 | quantity | paper | twin | note |
 |---|---|---|---|
-| Gaussian overlap $M$ | 97% | 96.8% | GA reaches the paper's overlap |
-| upward directionality $D_\mathrm{up}$ | 65% | 58.3% | **flagged** — 2-D bare-Si ceiling (n_Si 3.476 vs paper-implied ~3.458) |
-| fiber efficiency $\eta$ (peak) | 61% | 54.8% | follows the $D_\mathrm{up}$ gap (~0.6 dB) |
+| Gaussian overlap $M$ | 97% | 97.7% | GA reaches the paper's overlap |
+| upward directionality $D_\mathrm{up}$ | 65% | 67.2% | matches once the index-matching layer reaches the PML |
+| fiber efficiency $\eta$ (peak) | 61% | 63.7% | $=D_\mathrm{up}\cdot M\cdot\xi$ |
 
-The $D_\mathrm{up}$ check is the one genuine paper-vs-twin gap; it is **reported and gated** (it falls outside its tolerance) rather than hidden — the headline 92% is recovered by the DBR in stage 3.
+All three pass. The previously-flagged $D_\mathrm{up}\approx58\%$ gap was an artifact of an index-matching layer that stopped short of the top PML: the oxide/vacuum interface reflected the upward beam, sending extra power downward ($P_\mathrm{dn}$ 0.31→0.41) and dropping $D_\mathrm{up}$ to ~58% / $\eta$ to ~55%. Extending the layer through the PML (the paper's physical structure) restores $D_\mathrm{up}\approx67\%$; the "n_Si 3.458 ceiling" explanation was a red herring.
 
 ## Artifacts
 

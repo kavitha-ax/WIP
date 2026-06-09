@@ -1,0 +1,61 @@
+{
+  "tolerance": {
+    "eta_dB": 0.5,
+    "M_pp": 0.02,
+    "D_up_pp": 0.05
+  },
+  "method": {
+    "solver": "fdtdx",
+    "voxel_nm": 20,
+    "sim_time_ps": 2.0,
+    "domain": "2D",
+    "boundaries": "PML xz, periodic y",
+    "wavelength_um": 1.55,
+    "lateral_voxels": 3,
+    "note": "eta is the gated KPI (matches the benedikovic cross-check). Single wavelength (1.55 um); enable the spectrum sweep for peak_wl / 1 dB BW. Setup mirrors the twin: semi-infinite Si substrate (bottom PML) / BOX / [DBR] / Si grating / finite 1 um oxide / semi-infinite index-matching superstrate (n=1.46) into the top PML; up flux+field monitors in the superstrate above the oxide, down-flux monitor in the Si substrate. etch 100 nm (commensurate at 20 nm), t_box 925 nm. 20 nm grid: Si=11 cells, etch=5 cells exact -> no staircasing; lateral y periodic+invariant (3 cells). D_up ~ 0.67 plain SOI (paper 0.65)."
+  },
+  "stages": {
+    "stage_2_plain_soi": {
+      "M": 0.958966061319192,
+      "D_up": 0.6761288501754051,
+      "eta_fiber": 0.6289330817850729,
+      "P_up": 0.6305773258209229,
+      "P_dn": 0.3020516037940979,
+      "n_grooves": 20,
+      "n_skipped": 0,
+      "peak_wl_um": null,
+      "bw_1dB_nm": null,
+      "spectrum": null,
+      "best_params": [
+        0.627,
+        0.106,
+        0.6767,
+        5.957,
+        5.024,
+        0.925,
+        0.1
+      ]
+    },
+    "stage_3_dbr": {
+      "M": 0.9381059457359809,
+      "D_up": 0.9865595418329086,
+      "eta_fiber": 0.8977324508555362,
+      "P_up": 0.8219506740570068,
+      "P_dn": 0.011197898536920547,
+      "n_grooves": 20,
+      "n_skipped": 0,
+      "peak_wl_um": null,
+      "bw_1dB_nm": null,
+      "spectrum": null,
+      "best_params": [
+        0.6101,
+        0.0757,
+        1.285,
+        6.813,
+        5.355,
+        0.925,
+        0.1
+      ]
+    }
+  }
+}

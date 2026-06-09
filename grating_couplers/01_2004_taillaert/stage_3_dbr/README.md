@@ -11,7 +11,7 @@ D_\mathrm{up}=\frac{P_\mathrm{up}}{P_\mathrm{up}+P_\mathrm{down}},\quad \xi=0.97
 
 Paper: $0.92 = 0.98\,(D_\mathrm{up})\times 0.97\,(\xi)\times M$.
 
-**DBR placement (quarter-wave rule).** A 2-pair Si/SiO₂ distributed Bragg reflector is inserted below the BOX; each layer is a quarter wave thick — Si $\lambda_0/4n_\mathrm{Si}\approx111$ nm, SiO₂ $\lambda_0/4n_\mathrm{box}\approx268$ nm — so the downward lobe is reflected back **in phase**, with the BOX acting as a phase spacer. This lifts $D_\mathrm{up}$ from ~58% to ~98%.
+**DBR placement (quarter-wave rule).** A 2-pair Si/SiO₂ distributed Bragg reflector is inserted below the BOX; each layer is a quarter wave thick — Si $\lambda_0/4n_\mathrm{Si}\approx111$ nm, SiO₂ $\lambda_0/4n_\mathrm{box}\approx268$ nm — so the downward lobe is reflected back **in phase**, with the BOX acting as a phase spacer. This lifts $D_\mathrm{up}$ from ~67% (plain SOI) to ~98%.
 
 ## What the twin computes
 
@@ -25,7 +25,7 @@ The same 5-parameter design is re-optimized with the reflector (`with_dbr=True`)
 | upward directionality $D_\mathrm{up}$ | 98% | 98.0% |
 | fiber efficiency $\eta$ (peak) | 92% | 92.9% |
 | peak η at 90 / 110 nm etch | ~92% | 92.5% / 92.9% |
-| 1 dB bandwidth | 35 nm | ~46 nm |
+| 1 dB bandwidth | 35 nm | ~42 nm |
 
 ## Artifacts
 

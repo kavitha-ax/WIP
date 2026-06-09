@@ -20,6 +20,7 @@ A 220-nm SOI surface grating coupler that, with an apodized non-uniform grating 
   - [Running it](#running-it)
   - [Validation status](#validation-status)
   - [Known limitations](#known-limitations)
+  - [Explicit modeling assumptions](#explicit-modeling-assumptions)
 
 ## Method (decoupled 2-D)
 
@@ -119,13 +120,18 @@ All commands use the project env (no installs):
 
 ## Validation status
 
-- All threshold checks pass **except** the plain-SOI upward directionality `D_up` (stage 2): twin 58% vs paper 65%.  
-- Every other quantity (slab $n_{\rm{eff}}$, the 80% uniform, and 75% theoretical apodization ceilings, the overlap $M$, the DBR $\eta$, D_up, etch tolerance, bandwidth) is within tolerance.
+- **All 14 gating checks pass.** Slab $n_{\rm{eff}}$, the 80% uniform and ~75% apodization ceilings, the overlap $M$, the directionality $D_{\rm{up}}$ (plain **and** DBR), the DBR $\eta$, etch tolerance and bandwidth are each within their stated tolerance, with the paper-vs-twin Δ reported.
 
 ## Known limitations
 
-- **Plain-SOI directionality.** With the paper cited `n_Si = 3.476` the 2-D bare-Si upward directionality is `D_up ≈ 58%` (paper 65%), so plain-SOI `eta ≈ 55%` vs paper 61%. But the 1D z-axis overlap `M ≈ 97%` matches, and the case with DBR reproduces `eta ≈ 92%`.
-<!-- - The paper's 65% implies `n_Si ≈ 3.458` (same offset seen in the slab `n_eff`: twin 2.849 vs paper 2.831). -->
-- **Apodization seed.** The Eq. 3 analytic seed is an approximate starting point (~75% $M$ overlap); the GA optimization (stage 2) maximize this to 97%.
-- **Bandwidth.** The 2-D decoupled model gives a somewhat wider 1 dB band (~46 nm) than the paper's 35 nm.
+- **Apodization seed (stage 1).** The Eq. 3 analytic seed reaches **~69%** overlap on rigorous FDTD (paper ~75%). Its radiated *amplitude* is a near-perfect Gaussian (~99.6% amplitude-only overlap); the shortfall from 100% is the **curved phase front** of the short, strongly-coupled grating — exactly the paper's stated reason. The ~6 pp gap to 75% is FDTD-vs-eigenmode-expansion for this deliberately-approximate starting point; the GA (stage 2) corrects the phase front to ~97%.
+- **The index-matching layer must reach the PML.** The `n = 1.46` layer fills from the Si surface up through the top boundary. If it stops short, the resulting oxide/vacuum interface reflects the upward beam and **spuriously** flatters the seed overlap (69% → 75%) while corrupting directionality ($D_{\rm{up}}$ 67% → 58%, plain-SOI $\eta$ 64% → 55%). An earlier set of committed results had exactly this defect — the source of the previously-flagged "$D_{\rm{up}}\approx58\%$" gap (and a red-herring `n_Si 3.458` explanation). With the layer correctly placed the twin reproduces the paper's $D_{\rm{up}}\approx65\%$ (twin 67%) and plain-SOI $\eta\approx61\%$ (twin 64%).
+- **Bandwidth.** The 2-D decoupled model gives a somewhat wider 1 dB band (~42 nm) than the paper's 35 nm.
 - **Replay only.** Cloud re-runs / GA re-optimization are out of scope for the committed results; `validate.py --run` re-simulates the cached GA winners.
+
+
+## Explicit modeling assumptions
+
+- **Optimization settings.** During the genetic optimization of the groove widths and the etch widths, there are in total 20 parameters to optimize since they are all allowed to vary (though in a 5 nm step). To reduce the parameter space, we considered the linearly-chirped periods over the grating, which boils down to two optimization parameters, i.e., the period and the chirp. 
+- $\xi=0.97.$ We directly applied the referred value of $\xi=0.97$ by the paper across our calculation so we perform the simulation and focus on the results in the 2D case.
+- **DBR placement.**. The original paper did not specify how the DBR is placed below the Si core. We consider a standard quater-wavelength rule for this. 

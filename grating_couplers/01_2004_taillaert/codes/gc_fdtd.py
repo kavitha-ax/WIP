@@ -31,7 +31,7 @@ from tidy3d import web
 
 import gc_specs as S
 
-# ── constants / media (single source of truth = gc_specs) ────────────────────
+# constants / media (single source of truth = gc_specs)
 lda0 = S.LAMBDA0
 n_si, n_top, n_box = S.N_SI, S.N_TOP, S.N_BOX
 t_si, t_top = S.T_SI, S.T_TOP
@@ -42,6 +42,9 @@ mat_oxt = td.Medium(permittivity=n_top ** 2)
 mat_oxb = td.Medium(permittivity=n_box ** 2)
 buffer, INF = 0.6 * lda0, 1.0e3
 
+# index matching layer 
+n_match = n_top
+mat_match = td.Medium(permittivity=n_match ** 2)
 
 def default_freqs(n=81):
     """Characterization-span frequencies (lambda in [LAMBDA_MIN, LAMBDA_MAX])."""
@@ -54,7 +57,7 @@ def default_freqs(n=81):
 # ============================================================================
 def dbr_structures(t_box, n_pairs=2):
     """2-pair Si/SiO2 quarter-wave DBR just below the BOX; returns (structures,
-    sub_top). Stage 3 reflector that lifts D_up from ~58% to ~98%."""
+    sub_top). Stage 3 reflector that lifts D_up from ~67% to ~98%."""
     d_hi, d_lo = lda0 / (4 * n_si), lda0 / (4 * n_box)
     structs, y = [], -t_box
     for _ in range(n_pairs):
@@ -72,7 +75,19 @@ def make_sim_grooves(zc, gw, L, etch_depth, t_box, freqs=None, with_dbr=False, f
     field monitor (``field2d``) for the Fig-5-like map."""
     if freqs is None:
         freqs = [freq0]
+    # Index-matching layer (n=1.46): fills from the Si surface UP THROUGH the top PML.
+    # The paper puts an index-matching layer on the Si so the fiber (n~1.46)
+    # sees no interface and Eq.1 stays valid in a uniform medium. This box MUST
+    # reach the domain edge: if it stops short (leaving an oxide/vacuum interface above
+    # the up_field monitor), the upward beam partially reflects, which spuriously raises
+    # the apparent fiber overlap M (the seed reads ~75% instead of the true ~69%) while
+    # simultaneously corrupting the directionality (D_up 67% -> 58%). With the layer in
+    # place the converged seed overlap is ~69%: the radiated amplitude is a near-perfect
+    # Gaussian (~99.6% amplitude-only overlap), and the whole shortfall from 100% is the
+    # curved phase front of this strongly-coupled short grating — exactly the mechanism
+    # the paper names (the GA in stages 2-3 corrects the phase front, lifting M to ~97%).
     structs = [
+        td.Structure(geometry=td.Box.from_bounds((-INF, 0, -INF), (INF, INF, INF)), medium=mat_match),
         td.Structure(geometry=td.Box.from_bounds((-INF, 0, -INF), (INF, t_si + t_top, INF)), medium=mat_oxt),
         td.Structure(geometry=td.Box.from_bounds((-INF, 0, -INF), (INF, t_si, INF)), medium=mat_si),
     ]
@@ -202,6 +217,12 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
                  task_name=task_name, path=str(data_path), verbose=True)
     eta2d, D_up, M, P_up, P_dn = eta_at(sd, freq0)
     eta_l = eta_spectrum(sd, freqs, xi)
+    # apodization design profile (paper Eq. 3) + the as-radiated G^2(z) at lambda0,
+    # so the Fig-3 overlay (target Gaussian vs simulated output beam) can be drawn.
+    zc, gw, L = S.grooves_from_params(p)
+    zg = np.linspace(0.0, L, 600)
+    ta, G2, C = S.required_alpha(zg, p[3], p[4])
+    zr, g2r = radiated_G2(sd, freq0)
     out = {
         "with_dbr": with_dbr, "best_params": list(p), "param_labels": S.PARAM_LABELS,
         "M": round(M, 4), "D_up": round(D_up, 4), "P_up": round(P_up, 4),
@@ -211,6 +232,9 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
         "peak_eta": round(float(np.max(eta_l)), 4),
         "peak_wl_um": round(float(ldas[int(np.argmax(eta_l))]), 4),
         "bw_1dB_nm": round(S.bw_1dB(np.array(ldas) * 1e3, eta_l), 1),
+        "grating_length_um": round(float(L), 3),
+        "z_um": zg.tolist(), "G2_z": G2.tolist(), "alpha_z": ta.tolist(), "C_z": C.tolist(),
+        "radiated_z_um": zr.tolist(), "radiated_G2": g2r.tolist(),
     }
     if with_dbr:
         # cache the Fig-5 E_x field slice so the figure regenerates tidy3d-free.

@@ -114,7 +114,7 @@ def _(SCH):
 def _(R, mo):
     mo.vstack([
         mo.md("## Verification summary (source-to-code inputs)"),
-        mo.ui.table(R.verification_summary_rows(), pagination=False, selection=None),
+        mo.md(R.markdown_table(R.verification_summary_rows())),
     ])
     return
 
@@ -124,9 +124,9 @@ def _(R, mo):
     mo.vstack([
         mo.md("## Validation summary (code-to-reality; paper vs twin)\n"
               "Every quantity is checked against the paper with a stated tolerance; Δ is reported."),
-        mo.ui.table(R.validation_summary_rows(), pagination=False, selection=None),
+        mo.md(R.markdown_table(R.validation_summary_rows())),
         mo.md("### Overall fiber-efficiency progression"),
-        mo.ui.table(R.progression_rows(), pagination=False, selection=None),
+        mo.md(R.markdown_table(R.progression_rows())),
     ])
     return
 
@@ -313,13 +313,14 @@ def _(R, mo):
             $w_{0d}$ — while **fixing the etch depth (100 nm)** and **BOX thickness (925 nm)**.
             Assuming a *linearly chirped* period (rather than 20 independent groove + 19 spacing
             widths as in the paper) collapses the search space; the chirp supplies the
-            phase-front correction that lifts the overlap 75% → 97%. The 2-D bare-Si substrate
-            caps $D_\text{up}\approx58\%$, so the plain-SOI peak lands a little under the paper's
-            61% (recovered by the DBR in stage 3).
+            phase-front correction that lifts the overlap 75% → 97%. With the index-matching
+            layer extended through the PML the bare-Si directionality is $D_\text{up}\approx67\%$,
+            so the plain-SOI peak reaches $\eta\approx64\%$ (paper 61%); the DBR (stage 3) then
+            lifts $D_\text{up}$ to ~98% and $\eta$ to ~92%.
             """
         ),
         mo.md("**Optimized parameters and validated KPIs:**"),
-        mo.ui.table(R.design_summary_rows("stage_2_plain_soi"), pagination=False, selection=None),
+        mo.md(R.markdown_table(R.design_summary_rows("stage_2_plain_soi"))),
     ])
     return
 
@@ -387,7 +388,7 @@ def _(R, mo):
             """
         ),
         mo.md("**Optimized parameters and validated KPIs:**"),
-        mo.ui.table(R.design_summary_rows("stage_3_dbr"), pagination=False, selection=None),
+        mo.md(R.markdown_table(R.design_summary_rows("stage_3_dbr"))),
     ])
     return
 

@@ -30,7 +30,9 @@ The post-optimization **Fig. 3** reproduction lives in **stage 2** (after the GA
 | quantity | paper | twin |
 |---|---|---|
 | smallest groove width | 30 nm | 30 nm |
-| analytic-seed Gaussian overlap | ~75% | ~75% |
+| analytic-seed Gaussian overlap | ~75% | ~69% |
+
+The seed overlap is **~69%** (paper ~75%): the radiated amplitude is a near-perfect Gaussian (~99.6% amplitude-only overlap), and the whole shortfall is the **curved phase front** of the strongly-coupled short grating — the paper's stated reason. The index-matching layer must reach the top PML; truncating it adds an oxide/vacuum reflection that spuriously inflates this to ~75% while corrupting $D_\mathrm{up}$. The GA (stage 2) corrects the phase front to ~97%.
 
 ## Artifacts
 

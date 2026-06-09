@@ -1,6 +1,6 @@
 {
   "stage": "stage_2_plain_soi",
-  "description": "Code-to-reality rubric for the plain-SOI coupler. All three quantities are checked with reasonable tolerances and the paper-vs-twin delta is reported. README decomposition: 61% = 97% (M) x 65% (D_up) x 0.97 (xi). With standard n_Si=3.476 the 2-D bare-Si directionality is ~58% (vs the paper's 65%, implying n_Si~3.458), so eta lands ~55% vs 61% (~0.6 dB) — hence the 8 pp tolerance on D_up / eta.",
+  "description": "Code-to-reality rubric for the plain-SOI coupler. All three quantities are checked with reasonable tolerances and the paper-vs-twin delta is reported. README decomposition: 61% = 97% (M) x 65% (D_up) x 0.97 (xi). With the index-matching layer correctly extended to the PML the twin reproduces all three: M~97.7%, D_up~67.2%, eta~63.7%. (An earlier set of results stopped the index-matching layer short of the PML; the oxide/vacuum reflection then dropped D_up to ~58% and eta to ~55% — that was the prior 'bare-Si ceiling / n_Si~3.458' gap, now resolved.)",
   "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Fig. 4 (dashed)",
   "checks": [
     {
@@ -15,14 +15,14 @@
       "result_key": "D_up", "transform": "pct",
       "paper_value": 65.0, "tolerance": 5.0, "tolerance_type": "abs", "unit": "%",
       "source": "paper (~65% up, ~35% to substrate)",
-      "note": "Twin ~58.3%. Gap is the 2-D bare-Si directionality ceiling with n_Si=3.476 (the paper's 65% implies n_Si~3.458)."
+      "note": "Twin ~67.2% with the index-matching layer correctly placed (matches the paper's ~65%). NB: truncating that layer drops this to ~58% via an oxide/vacuum reflection — that was the old, now-resolved gap."
     },
     {
       "name": "fiber coupling efficiency eta (peak)",
       "result_key": "peak_eta", "transform": "pct",
       "paper_value": 61.0, "tolerance": 10.0, "tolerance_type": "abs", "unit": "%",
       "source": "paper Fig. 4 (dashed; ~61% at ~1.55 um)",
-      "note": "Twin ~54.8% (= D_up x M x xi); the ~6 pp / ~0.6 dB shortfall is entirely the D_up gap above."
+      "note": "Twin ~63.7% (= D_up x M x xi), matching the paper's ~61%."
     }
   ]
 }

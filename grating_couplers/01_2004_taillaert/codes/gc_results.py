@@ -67,6 +67,25 @@ def paper_fig_exists(tag) -> bool:
     return (EXTRAS_FIG / PAPER_FIG.get(tag, "")).exists()
 
 
+def markdown_table(rows: list[dict]) -> str:
+    """Render rows as Markdown so marimo can typeset inline LaTeX in cells."""
+    if not rows:
+        return "_No data._"
+
+    headers = list(rows[0].keys())
+
+    def _md_cell(value) -> str:
+        return str(value).replace("|", "\\|").replace("\n", "<br>")
+
+    lines = [
+        "| " + " | ".join(_md_cell(header) for header in headers) + " |",
+        "| " + " | ".join("---" for _ in headers) + " |",
+    ]
+    for row in rows:
+        lines.append("| " + " | ".join(_md_cell(row.get(header, "")) for header in headers) + " |")
+    return "\n".join(lines)
+
+
 # ── validation summary (paper vs twin, all stages) ──────────────────────────
 def validation_summary_rows() -> list[dict]:
     rows = []
@@ -109,11 +128,11 @@ def verification_summary_rows() -> list[dict]:
         ("etch depth", f"{S.ETCH_DEPTH*1e3:.0f}", "nm", "paper Fig. 6"),
         ("n_Si / n_top / n_box", f"{S.N_SI} / {S.N_TOP} / {S.N_BOX}", "-", "paper"),
         ("design wavelength", f"{S.LAMBDA0}", "µm", "paper"),
-        ("fiber tilt θ", f"{S.THETA_DEG}", "deg", "paper (in top oxide)"),
+        (r"fiber tilt $\theta$", f"{S.THETA_DEG}", "deg", "paper (in top oxide)"),
         ("fiber MFD", f"{S.MFD}", "µm", "paper"),
         ("number of grooves", f"{S.N_GROOVES}", "-", "paper (20 grooves + 19 spacings)"),
         ("minimum groove width", f"{S.MIN_GROOVE*1e3:.0f}", "nm", "paper (fab limit)"),
-        ("lateral correction ξ", f"{S.XI}", "-", "paper (12 µm strip)"),
+        (r"lateral correction $\xi$", f"{S.XI}", "-", "paper (12 µm strip)"),
     ]
     return [{"input": k, "value": v, "unit": u, "source": s} for k, v, u, s in g]
 
@@ -125,9 +144,9 @@ def design_summary_rows(stage: str) -> list[dict]:
     p = r.get("best_params", [])
     rows = [{"quantity": lab, "value": f"{v:.3f}", "paper": ""} for lab, v in zip(S.PARAM_LABELS, p)]
     paper = S.PAPER.get(stage, {})
-    for key, lab, paperval in [("M", "overlap M (%)", paper.get("M_pct")),
-                               ("D_up", "directionality D_up (%)", paper.get("D_up_pct")),
-                               ("peak_eta", "fiber η peak (%)", paper.get("eta_pct"))]:
+    for key, lab, paperval in [("M", r"overlap $M$ (%)", paper.get("M_pct")),
+                               ("D_up", r"directionality $D_{\mathrm{up}}$ (%)", paper.get("D_up_pct")),
+                               ("peak_eta", r"fiber $\eta$ peak (%)", paper.get("eta_pct"))]:
         v = r.get(key)
         rows.append({"quantity": lab,
                      "value": "—" if v is None else f"{v*100:.1f}",
@@ -161,9 +180,9 @@ def progression_rows() -> list[dict]:
     ]:
         tw = None if twin is None else twin * 100
         rows.append({"configuration": label,
-                     "paper η (%)": f"{paper:.0f}",
-                     "twin η (%)": "—" if tw is None else f"{tw:.1f}",
-                     "Δ (pp)": "—" if tw is None else f"{tw - paper:+.1f}"})
+                     r"paper $\eta$ (%)": f"{paper:.0f}",
+                     r"twin $\eta$ (%)": "—" if tw is None else f"{tw:.1f}",
+                     r"$\Delta$ (pp)": "—" if tw is None else f"{tw - paper:+.1f}"})
     return rows
 
 
