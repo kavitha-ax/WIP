@@ -15,7 +15,7 @@ measured **−1.6 dB** fiber–chip coupling efficiency with a $1\,\mathrm{dB}$ 
 
 ## The device (paper Fig. 2(d))
 
-```
+<!-- ```
            index-matching fluid (assumed n≈1.46) ┌── single-mode fiber, θ = 13°, TE
    ┌──────┐        ┌──────┐        ┌──────┐      │
    │ a-Si │160 nm  │ a-Si │        │ a-Si │   ◤  ┘
@@ -24,7 +24,8 @@ measured **−1.6 dB** fiber–chip coupling efficiency with a $1\,\mathrm{dB}$ 
  ════════════════════════════════════════════   2 µm buried oxide
  ░░░░░░░░░░░░░░░░ c-Si substrate ░░░░░░░░░░░░░
         ←  Λ = 690 nm,  DC = 35 % (Si tooth)  →
-```
+``` -->
+![Overlay GC demo](figures/overlay_gc_demo.png)
 
 * **tooth** (unetched): 220 nm c-Si + 160 nm a-Si overlay = 380 nm stack
 * **trench** (etched): 150 nm c-Si only (a-Si fully removed, 70 nm into the c-Si);
