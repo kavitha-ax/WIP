@@ -201,8 +201,10 @@ def run_stage_main(stage_dir: str | Path, argv: list[str] | None = None) -> bool
             # Backend imported lazily: replay never needs tidy3d / credentials.
             import gc_fdtd  # noqa: E402
             print(f"    [--run] rebuilding ({sp.get('builder')}) and submitting to cloud…")
+            data_path = here / "results" / "data" / "_fdtd_data.hdf5"
+            data_path.parent.mkdir(parents=True, exist_ok=True)
             fresh = gc_fdtd.run_from_verification(
-                vrf, data_path=here / "_fdtd_data.hdf5",
+                vrf, data_path=data_path,
                 task_name=f"dt_{here.name}")
             # Merge into any existing results so hand-curated context blocks
             # (e.g. stage-4's mirror-model comparison) survive a re-run.

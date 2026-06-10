@@ -10,9 +10,8 @@ Digital-twin reproduction of
 
 A *uniform* 1-D silicon grating coupler on the standard 220-nm SOI platform with
 a **160-nm amorphous-Si overlay**. The overlay plus a 70-nm c-Si etch create a
-constructive π-phase-shifted up-emission → high upward directionality → a
-measured **−1.6 dB** fiber–chip coupling efficiency with an **80 nm** 3-dB
-bandwidth, the highest reported for a CMOS-pilot-line grating coupler at the time.
+constructive $\pi$-phase-shifted up-emission $\to$ high upward directionality $\to$ a
+measured **−1.6 dB** fiber–chip coupling efficiency with a $1\,\mathrm{dB}$ bandwidth of $44\,\mathrm{nm}$ and a $3\,\mathrm{dB}$ bandwidth of $80\,\mathrm{nm}$, the highest reported for a CMOS-pilot-line grating coupler at the time.
 
 ## The device (paper Fig. 2(d))
 
@@ -28,61 +27,86 @@ bandwidth, the highest reported for a CMOS-pilot-line grating coupler at the tim
 ```
 
 * **tooth** (unetched): 220 nm c-Si + 160 nm a-Si overlay = 380 nm stack
-* **trench** (etched): 150 nm c-Si only (a-Si fully removed, 70 nm into the c-Si)
+* **trench** (etched): 150 nm c-Si only (a-Si fully removed, 70 nm into the c-Si);
+  the index-matching fluid is assumed to fill the slits (knob: `CGCParams.n_slit`)
 
 ## The method (load-bearing)
 
-A **2-D FDTD** in (x = propagation, z = vertical), y invariant. The slab TE0 mode
-is *emitted* by a `ModeSource` (output-coupling configuration); the upward near
-field is overlapped analytically with a **tilted Gaussian fiber mode**
-(Snyder & Love overlap integral) in post — a tilted Gaussian *input* is
-impossible in 2-D, so the twin emits + overlaps instead. The 2-D reduction is
-justified because the width (15 µm) ≫ height (~0.4 µm)/λ (cf. Taillaert et al.
-[ref 2]); a small **applied finite-width mode-overlap correction ξ ≈ 0.97**
-(~0.13 dB) approximates the residual finite-width effect — this is a *modeling*
-factor, **not** a paper-reported value. (The paper does **not** state which
-numerical method or tool it used; it reports "around 80 % coupling efficiency
-according to simulations", Sec. 2 / ref [9].)
+A **2-D FDTD** in (x = propagation, z = vertical), y invariant, on the
+single-device engine (`codes/gc_fdtd.py`). The slab TE0 mode is *emitted* by a
+`ModeSource`; a `mode_launch` ModeMonitor right after the source measures the
+actually launched power; the upward near field is overlapped analytically with
+a **tilted Gaussian fiber mode** (Snyder & Love), the fiber position optimized
+over the whole grating span, and
+
+$$
+\mathrm{CE}(\lambda) = \frac{\xi \cdot |\mathrm{overlap}|^2}{16\,P_{\mathrm{launch}}(\lambda)}
+\qquad (\xi \approx 0.97\ \text{finite-width correction})
+$$
+
+By reciprocity this equals the per-coupler fiber $\to$ chip efficiency the paper
+extracts as **fiber-to-fiber insertion loss / 2**. That equivalence is not
+assumed but **verified**: a two-coupler fiber-to-fiber replica of the actual
+measurement (two identical GCs + a $300\,\mu\mathrm{m}$ waveguide link, tilted-GaussianBeam
+input fiber — `codes/gc_fdtd_fiber_to_fiber.py`) agrees with the single-device
+engine to **< 0.01 dB** at the peak (see the peak-CE comparison section below
+and `figures/max_ce_comparison.png`). All slabs extend through the PML, all
+monitors fit inside the domain, and an energy-budget-closure KPI
+((up+down+R+T)/P_launch = 0.997 at the peak) guards the normalization.
 
 The paper writes the first-order Bragg / phase-matching condition (Sec. 2) as
-`β − K = k_z` with `k_z = (2π/λ)·sinθ`, giving `λc = Λ·(n_eff − sinθ)`; the
-physically complete projected wavevector in the superstrate of index `n_c` is
-`n_c·(2π/λ)·sinθ` (the form the FDTD fiber overlap uses, `n_c ≈ 1.46`). Either
-way, λc scales almost linearly with Λ.
+$\beta - K = k_z$ with $k_z = \frac{2\pi}{\lambda}\sin\theta$, giving $\lambda_c = \Lambda\,(n_\mathrm{eff} - \sin\theta)$; the
+physically complete projected wavevector in the superstrate of index $n_c$ is
+$n_c\,\frac{2\pi}{\lambda}\sin\theta$ (the form the FDTD fiber overlap uses, $n_c \approx 1.46$). Either
+way, $\lambda_c$ scales almost linearly with $\Lambda$.
 
 ## Verification vs validation
-
-Following the repository's V&V split (this paper is a single design — one best
-operating point + the Fig. 4 parameter sweeps — so the twin is a **single
-stage**, with its rubric files at the folder root):
 
 - **`verification.json`** — the *source-to-code* rubric: every geometry /
   material / source input from the paper, plus a machine-usable `sim_params`
   block the runner rebuilds the simulation from.
 - **`validation.json`** — the *code-to-reality* rubric: the paper-reported
-  outputs (peak CE, bandwidths, λc, directionality) with values and tolerances.
+  outputs (peak CE, bandwidths, $\lambda_c$) with values and tolerances, plus the
+  twin-internal budget-closure guard.
 
 ## Layout
 
 ```
 02_2010_high_efficiency_fiber_to_chip_grating_couplers/
 ├── README.md
-├── digital_twin.py          # overall marimo notebook (summary + verification + validation + paper figures)
-├── validate.py              # fast validator (no cloud, no rendering)
-├── verification.json        # paper inputs (source-to-code) + sim_params
-├── validation.json          # expected outputs + tolerances (code-to-reality)
-├── results.json             # stored twin outputs (replayed by default)
-├── run_stage.py             # loads verification -> replays/recomputes -> validates
+├── digital_twin.py            # overall marimo notebook (summary + verification + validation)
+├── validate.py                # fast validator (no cloud, no rendering)
+├── verification.json          # paper inputs (source-to-code) + sim_params
+├── validation.json            # expected outputs + tolerances (code-to-reality)
+├── results.json               # live twin baseline replayed by the tooling
+├── results/                   # result archives
+│   ├── single_device_results.json  # single-device baseline (= results.json)
+│   ├── f2f_results.json            # fiber-to-fiber replica KPIs
+│   ├── max_ce_comparison.json      # peak-CE comparison table (all methods vs paper)
+│   ├── sweep_results.json          # scalar KPIs of both sweep grids ('etch70', 'etch100')
+│   └── data/                       # raw field data (hdf5)
+│       ├── _fdtd_data.hdf5         #   baseline run
+│       ├── _f2f_data.hdf5          #   fiber-to-fiber run
+│       └── _batch_sweep70/  _batch_sweep100/  # per-simulation sweep fields
+├── gc_fdtd_setup_review.md    # engine design review (development notes)
+├── run_stage.py               # loads verification -> replays/recomputes -> validates
 ├── requirements.txt  .env  .env.secrets.example
-├── codes/                   # shared Python modules
-│   ├── gc_specs.py          #   single source of truth: every paper parameter + spec tables
-│   ├── gc_fdtd.py           #   the tidy3d engine (ONLY file that touches the cloud)
-│   ├── gc_schematic.py      #   annotated matplotlib device schematic
-│   ├── gc_results.py        #   loads committed results -> notebook comparison tables
-│   └── common.py            #   shared runner + validation-comparison helpers
-├── extras/                  # paper-parsing results: extracted text + figure crops + digitized Fig. 4
-├── figures/                 # cached result figures (PNG) + sweep data + the gen_*.py generators
-└── cross_validation/        # etch-depth / material sensitivity calibration (explains the λc offset)
+├── codes/
+│   ├── gc_specs.py            #   single source of truth: every paper parameter + spec tables
+│   ├── gc_fdtd.py             #   the tidy3d single-device engine (only cloud-touching file)
+│   ├── gc_fdtd_fiber_to_fiber.py  # two-GC + 300 µm link replica of the paper's measurement
+│   ├── gc_schematic.py        #   annotated matplotlib device schematic
+│   ├── gc_results.py          #   loads committed results -> notebook comparison tables
+│   └── common.py              #   shared runner + validation-comparison helpers
+├── extras/                    # paper-parsing results: extracted text + figure crops + digitized Fig. 4
+├── figures/                   # result figures + generators
+│   ├── baseline_spectrum.png  gen_baseline_spectrum.py
+│   ├── max_ce_comparison.png  gen_max_ce_comparison.py    # peak-CE comparison figure
+│   ├── fiber_to_fiber_setup.png                           # f2f geometry
+│   ├── fig4a_lambda_vs_period.png  fig4b_ce_vs_dc.png     # Fig. 4 twins, etch 70 nm
+│   ├── fig4a_lambda_vs_period_etch100.png  fig4b_ce_vs_dc_etch100.png  # calibrated etch 100 nm
+│   └── gen_fig4.py            # Fig. 4 sweeps (both etch grids) + panel plots
+└── cross_validation/          # etch/material sensitivity sweep (λc attribution)
 ```
 
 ## Environment (self-contained)
@@ -122,94 +146,175 @@ python run_stage.py
 #    (costs FlexCredits; rebuilds from verification.json["sim_params"]):
 python run_stage.py --run
 
-# 4) Regenerate the figures (cloud for the Fig. 4 sweep; replay for the spectrum):
-python figures/gen_fig4.py --run          # 2 x 30 sims -> sweep_results.json + PNGs
+# 4) Paper Fig. 4(a)/(b) sweeps — 35 sims per etch grid (70 nm nominal and
+#    100 nm calibrated; raw data lands in results/data/_batch_sweep70|100/).
+#    --run executes only grids missing from results/sweep_results.json (--force: all):
+python figures/gen_fig4.py --run
 python figures/gen_fig4.py                # re-plot from the committed sweep data
 python figures/gen_baseline_spectrum.py   # spectrum from results.json (no cloud)
 
-# 5) Etch-depth / material calibration (explains the central-wavelength offset):
-python cross_validation/cross_validate.py        # replay (no cloud)
-python cross_validation/gen_calibration.py        # regenerate the six sims (cloud)
+# 5) Fiber-to-fiber replica (the max-CE cross-check; already run):
+python codes/gc_fdtd_fiber_to_fiber.py            # build + validate only
+python codes/gc_fdtd_fiber_to_fiber.py --run      # re-run (writes f2f_results.json)
+python figures/gen_max_ce_comparison.py           # replay: comparison figure + JSON
 
-# 6) Open the overall notebook (or render headless):
+# 6) Single-device engine sanity / variants (local build only):
+python codes/gc_fdtd.py                   # build + validate
+python codes/gc_fdtd.py --air-slits       # λc hypothesis: air-filled slits
+python codes/gc_fdtd.py --fine            # convergence grid (DC-optimum check)
+
+# 7) Open the overall notebook (or render headless):
 marimo edit digital_twin.py
 marimo export html digital_twin.py -o /tmp/dt.html
 ```
 
-**Replay by default, `--run` to recompute.** The committed `results.json` /
-`sweep_results.json` / `calibration.json` let everything validate and render
-instantly with no cloud access; `--run` (and the `gen_*.py` generators) are the
-only paths that import `tidy3d` / need the API key.
+**Replay by default, `--run` to recompute.** The committed `results.json` and
+`results/sweep_results.json` let everything validate and render with no cloud
+access.
 
-## Results (paper → twin)
+## Results (paper $\to$ twin)
 
-Best design Λ = 690 nm, DC = 35 %, h = 220 nm c-Si, e = 70 nm etch,
-o = 160 nm a-Si overlay, θ = 13°, TE, n_fluid = 1.46:
+Best design $\Lambda = 690\,\mathrm{nm}$, DC = 35%, h = 220 nm c-Si, o = 160 nm a-Si overlay,
+$\theta = 13^\circ$, TE, n_fluid = 1.46:
 
-| metric | paper | twin (etch 70 nm) | twin (etch 100 nm) |
-|---|---|---|---|
-| peak CE | −1.6 dB (measured); ~80 % ≈ −1.0 dB (paper's own sim) | −1.17 dB | −1.25 dB |
-| 1-dB BW | 44 nm | 47.9 nm | 43.8 nm |
-| 3-dB BW | 80 nm | 83.3 nm | 75.8 nm |
-| central λc | 1530 nm | 1596.7 nm (+67) | 1532.9 nm (+3) |
-| optimal DC | 35 % | 0.30–0.35 (flat) | 0.30 (best); DC=35% within ≤0.04 dB |
+| metric | paper (measured) | twin, etch 70 nm (nominal) | twin f2f replica (IL/2) | twin, etch 100 nm (calibrated) |
+|---|---|---|---|---|
+| peak CE | −1.6 dB | **−1.53 dB** | −1.49 dB | −1.75 dB |
+| 1-dB BW | 44 nm | 49.6 nm (+13 %) | 48.0 nm | 45.0 nm |
+| 3-dB BW | 80 nm | 86.7 nm (+8 %) | 86.8 nm | 78.4 nm |
+| central $\lambda_c$ | 1530 nm | 1600.8 nm (+71) | 1598.8 nm | 1538.8 nm (+9) |
+| launch power / budget closure | — | 1.000 W / 0.997 | 1 W beam / GC1 budget = 1.000 | 0.995 |
 
-(etch=70 nm column from `results.json`, spectral window 250 nm; etch=100 nm
-column from `cross_validation/calibration.json` case E, window 350 nm to keep all
-six calibration peaks on-band. The two windows differ in spectral sampling, so the
-bandwidth values carry a ~1–2 nm sampling difference — not a physical one; at a
-matched 350 nm window the etch=70 baseline is 46.7/81.7 nm, so the
-etch=70 → 100 narrowing trend holds either way.)
+**All 3 gating checks pass** (`python validate.py`): peak CE within $\pm 0.5\,\mathrm{dB}$ —
+and on the correct side, 0.07 dB *above* the measured device, as a
+lossless-material idealization should be — and both bandwidths within the 15 %
+gates. The full normalization story and the cross-checks are in the next
+section.
 
-Peak CE and both bandwidths pass at the paper's nominal inputs (**3/3 gating
-checks**). λc is informational at the nominal etch and gated at the calibrated
-etch in `cross_validation/`. The twin's peak CE (76.5 %) sits between the paper's
-measured −1.6 dB (69 %) and its own simulated upper limit (~80 %, Sec. 2). The
-twin's duty-cycle optimum sits at DC ≈ 0.30 — one step below the paper's 0.35 —
-on a flat plateau (DC = 35 % is within ≤0.04 dB of the best point); see the known
-limitation below.
+**Fig. 4 reproduction (both grids run, 35 sims each):**
+
+- **Fig. 4(a)** (`fig4a_lambda_vs_period*.png`): $\lambda_c$ scales almost linearly
+  with $\Lambda$ at every duty cycle, slope $\approx 1.7\,\mathrm{nm/nm}$, exactly as the paper
+  shows. The duty-cycle family starts at DC = 0.30, matching the paper's
+  panel. At the nominal etch the twin family runs ~+70 nm above the digitized
+  paper markers; at the calibrated 100 nm etch it lands on them (+9 nm at the
+  design point).
+- **Fig. 4(b)** (`fig4b_ce_vs_dc*.png`): at the nominal etch the twin's CE
+  optimum sits at **DC = 0.35 for all five periods — the paper's optimum** —
+  on a flat $\le 0.05\,\mathrm{dB}$ plateau toward DC = 0.30, with CE falling steeply for
+  DC $\ge 0.45$, mirroring the measured curves.
+
+## Peak-CE comparison — single device vs fiber-to-fiber replica
+
+The paper's headline **−1.6 dB** is **not** a single-device measurement: it is
+the **fiber-to-fiber insertion loss of two identical couplers joined by a
+$300\,\mu\mathrm{m}$ waveguide, divided by two** (per-coupler = IL/2). The twin's baseline,
+by contrast, is a single-device simulation. This section records the
+cross-check that ties the two together.
+
+| artifact | location |
+|---|---|
+| single-device baseline (KPIs / fields) | `results/single_device_results.json` (= live `results.json`) / `results/data/_fdtd_data.hdf5` |
+| fiber-to-fiber replica (setup / KPIs / fields) | `codes/gc_fdtd_fiber_to_fiber.py` / `results/f2f_results.json` / `results/data/_f2f_data.hdf5` |
+| this comparison (table / figure / generator) | `results/max_ce_comparison.json` / `figures/max_ce_comparison.png` / `figures/gen_max_ce_comparison.py` |
+
+**The two setups.**
+
+* **Single device** (`codes/gc_fdtd.py`): one grating, ModeSource injection of
+  the slab TE0 mode, a `mode_launch` ModeMonitor right after the source.
+  $\mathrm{CE}(\lambda) = \xi \cdot |\mathrm{overlap}|^2 / (16\,P_{\mathrm{launch}}(\lambda))$,
+  where the overlap is the Snyder–Love overlap of the upward near field with the unit-power
+  tilted Gaussian fiber mode, divided by the **measured launched mode power**. The fiber position is optimized over the whole grating span; the
+  energy-budget closure KPI guards the normalization.
+* **Fiber-to-fiber replica** (`codes/gc_fdtd_fiber_to_fiber.py`): a tilted
+  `GaussianBeam` input fiber ($13^\circ$, MFD $10.4\,\mu\mathrm{m}$, 1 W), the input grating, a
+  $300\,\mu\mathrm{m}$ 220-nm c-Si link, the mirrored output grating, and a Gaussian-overlap
+  output fiber — the paper's actual measurement, end to end. It yields the
+  per-coupler IL/2 plus two decompositions: **fiber $\to$ chip CE_in** (coupled link
+  power / 1 W injected) and **chip $\to$ fiber** (output-fiber power / power
+  measured arriving at the output grating). The beam injection is verified by
+  budget closure at the input grating (coupled 0.741 + substrate 0.124 +
+  up-reflected 0.136 + wrong-way 0.0001 $\approx 1.000\,\mathrm{W}$ at the peak).
+
+The two paths normalize CE completely independently (measured launched mode
+power vs a verified 1 W free-space beam), so their agreement validates the
+single-device normalization end-to-end.
+
+**Results** (nominal 70 nm etch; from `results/max_ce_comparison.json`, all
+bandwidths computed with the same contiguous, interpolated estimator; figure:
+`figures/max_ce_comparison.png`):
+
+| case | CE (dB) | $\lambda_c$ (nm) | BW1 (nm) | BW3 (nm) |
+|---|---|---|---|---|
+| **paper (measured, IL/2)** | **−1.60** | **1530** | **44** | **80** |
+| **single-device run (normalized to measured launch)** | **−1.53** | **1600.8** | **49.6** | **86.7** |
+| f2f replica, per-coupler = IL/2 (paper's method) | −1.49 | 1598.8 | 48.0 | 86.8 |
+| f2f decomposition: fiber $\to$ chip CE_in | −1.42 | 1600.8 | 45.5 | 86.3 |
+| f2f decomposition: chip $\to$ fiber | −1.53 | 1596.7 | 50.5 | 87.1 |
+
+Findings:
+
+* **Single device vs replica: < 0.01 dB.** The single-device CE (−1.535 dB)
+  and the replica's chip $\to$ fiber decomposition (−1.532 dB) are the same physical
+  quantity reached by two completely different normalization paths — they
+  agree at the peak and overlay across the band. By reciprocity both equal
+  the per-coupler fiber $\to$ chip efficiency the paper extracts as IL/2.
+* **Twin vs paper: +0.07 dB.** The four measurement-grounded estimates agree
+  to $\pm 0.06\,\mathrm{dB}$ around $-1.5\,\mathrm{dB}$; the residual spread is method noise (true
+  Gaussian beam with curvature vs idealized flat-phase overlap, fixed input
+  fiber at $3.9\,\mu\mathrm{m}$ vs optimized $3.69$–$3.76\,\mu\mathrm{m}$, Fabry–Pérot ripple).
+* **Why measured-launch normalization.** Normalizing CE to the upward-monitor
+  power would give the fiber-overlap *quality* of whatever radiates up —
+  blind to the directionality/R/T losses the paper's measurement pays — and
+  normalizing to the nominal 1 W would charge any power the setup fails to
+  capture against the device. The measured-launch reference (launch reads
+  1.000 W, budget closes to 0.997 at the peak) is immune to both.
+* **$\lambda_c$: +71 nm at the nominal etch, single-device and replica in exact
+  agreement** (1600.8 nm both) — so the offset is physics-vs-assumptions
+  (etch depth / slit fill), not pipeline; see the calibrated etch = 100 nm
+  sweep above and the limitations below.
 
 ## Known limitations (understood, not mysterious)
 
-- **Central wavelength.** The +67 nm shift at the nominal 70 nm etch is set by
-  the grating effective index, which depends on the etch depth — unobservable
-  from the paper. A single-point sensitivity sweep shows every material-index
-  knob moves λc by **≤ ~3 nm**, while opening the etch to **100 nm** (within DUV
-  pilot-line process tolerance) closes the offset to **+3 nm**. Documented as a
-  calibration of an unobservable parameter, *not* a claim about the fabricated
-  device's etch (`cross_validation/`).
-- **Peak CE.** The paper's −1.6 dB is a *measured* per-coupler insertion loss
-  (carries fabrication / un-annealed-a-Si / sidewall-scattering loss). The
-  lossless-material twin (−1.17 dB / 76.5 %) sits between that and the paper's
-  *own* simulated upper limit (~80 %, ≈ −1.0 dB, Sec. 2), within ±0.5 dB of the
-  measured value.
-- **Duty-cycle optimum (Fig. 4(b)).** The paper's CE(DC) curves peak at
-  **DC = 35 %**; the twin's peak sits one duty-cycle step lower, at **DC = 0.30**
-  (calibrated etch, every period) or flat across 0.30–0.35 (nominal etch). The
-  maximum is very flat — CE at DC = 35 % is within **≤ 0.04 dB** of the twin's best
-  point — so the location is poorly constrained by the lossless model. The ~0.05
-  shift is the same lossless/idealized-material limitation as the peak-CE offset
-  (the duty cycle tunes the directionality balance, shifted slightly by the assumed
-  a-Si index / lossless c-Si / etch depth). It is **not** a duty-cycle-convention
-  error (the twin's DC is the unetched-Si tooth fraction, as in the paper) and not
-  a fit. The sweep is run down to DC = 0.25 so the turnover is visible.
-- **Bandwidth.** FDTD is a touch wider than the measured device (a generic,
-  expected difference), within 15 %.
+- **Central wavelength.** The single-device twin and the f2f replica agree on
+  $\lambda_c \approx 1599$–$1601\,\mathrm{nm}$ at the nominal inputs — **+71 nm above the paper**. The
+  offset is real physics-vs-assumptions (not pipeline): $\lambda_c$ is set by the
+  grating effective index, which depends on the **etch depth** and on whether
+  the index-matching **fluid fills the etched slits** — both unobservable from
+  the paper. The calibrated etch = 100 nm sweep closes the offset to **+9 nm**
+  at the design point (the whole Fig. 4(a) family then overlays the paper's);
+  the air-slit hypothesis is one `python codes/gc_fdtd.py --air-slits` run away.
+- **Peak CE.** The lossless-material twin (−1.53 dB) sits 0.07 dB above the
+  measured −1.6 dB; the gap is consistent with fabrication /
+  un-annealed-a-Si / sidewall-scattering loss the model omits (plus the
+  0.03 dB of waveguide propagation loss the paper's IL/2 extraction folds
+  into each coupler).
+- **Bandwidth.** FDTD of a lossless uniform grating is a touch wider than the
+  measured device (+8…13 %), within the 15 % gates.
+- **Duty-cycle optimum (Fig. 4(b)).** The twin's optimum matches the paper's
+  DC = 0.35 at every period, but the plateau toward DC = 0.30 is shallow
+  ($\le 0.05\,\mathrm{dB}$) while tooth-width quantization at the default grid is ~$\pm 4\%$ DC;
+  `python codes/gc_fdtd.py --fine` provides the grid-convergence check.
 
 ## Explicit modeling assumptions (paper does not specify)
 
 - **Material indices.** The paper names the materials but gives **no** index
-  values. The twin uses standard telecom values: c-Si / SiO₂ via the dispersive
+  values. The twin uses standard telecom values: c-Si / $\mathrm{SiO}_2$ via the dispersive
   tidy3d Palik library (refs 3.476 / 1.444 @1530 nm), a-Si a constant n = 3.48,
-  and the index-matching fluid an **assumed** n ≈ 1.46. The material/etch
-  calibration shows every index knob moves λc by < ~3 nm.
-- **ξ ≈ 0.97.** An applied finite-width lateral mode-overlap correction (~0.13 dB),
-  not a paper value. The bare 2-D efficiency (~79 %, −1.03 dB) already matches the
-  paper's ~80 % simulation; ξ brings it toward the measured value.
-- **Fiber MFD = 10.4 µm.** Assumed standard SMF-28; the paper says only
+  and the index-matching fluid an **assumed** $n \approx 1.46$.
+- **Fluid in the slits.** The fluid is assumed to fill the etched slits
+  (default); `CGCParams(n_slit=1.0)` models air-filled slits instead.
+- **Etch depth = 100 nm (calibrated).** The nominal 70 nm etch is paper-given;
+  the 100 nm value is **this work's** calibration knob for the $\lambda_c$ offset,
+  swept as the `etch100` grid (see the notebook's calibration section).
+- **$\xi \approx 0.97$.** An applied finite-width lateral mode-overlap correction
+  (~0.13 dB), not a paper value; it enters once per coupler (squared in the
+  fiber-to-fiber transmission).
+- **Fiber MFD = $10.4\,\mu\mathrm{m}$.** Assumed standard SMF-28; the paper says only
   "single-mode fiber".
-- **Number of periods = 22** (modeling choice; 15.18 µm grating > the ~10 µm fiber
-  footprint). The paper does not state a period count.
+- **Number of periods = 22** (modeling choice; $15.18\,\mu\mathrm{m}$ grating > the ~$10\,\mu\mathrm{m}$
+  fiber footprint). The paper does not state a period count.
 - **Uniform teeth.** The paper deliberately narrows the *first* tooth for
   mask-misalignment robustness and states it does **not** affect coupling
-  efficiency if narrower than the rest (Sec. 3); the twin models a uniform grating.
+  efficiency if narrower than the rest (Sec. 3); the twin models a uniform
+  grating.

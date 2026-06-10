@@ -7,9 +7,10 @@ simulation, so nothing is recomputed or re-rendered.
 
     python validate.py
 
-The etch/material calibration that explains the central-wavelength offset lives
-separately under ``cross_validation/`` (``python cross_validation/cross_validate.py``)
-so it is not re-run / re-shown here.
+The central-wavelength offset (+71 nm at the nominal etch) is governed by
+unobservable process parameters (etch depth / slit fill); the calibrated
+etch = 100 nm family is swept separately (results/sweep_results.json, grid
+'etch100') and closes most of the offset (see README.md).
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ def main() -> int:
     print(f"  peak CE : paper {S.PAPER_CE_DB:+.1f} dB   twin {ce:+.2f} dB"
           if isinstance(ce, (int, float)) else "  peak CE : n/a")
     print(f"  λc      : paper {S.PAPER_LAMBDA_C_NM:.0f} nm   twin {lc:.1f} nm "
-          f"(Δ {lc - S.PAPER_LAMBDA_C_NM:+.0f} nm; see cross_validation/ for the etch calibration)"
+          f"(Δ {lc - S.PAPER_LAMBDA_C_NM:+.0f} nm; etch/slit-fill assumption — informational)"
           if isinstance(lc, (int, float)) else "  λc      : n/a")
 
     print("\n" + ("TWIN VALIDATED ✓" if ok else "VALIDATION FAILED ✗"))

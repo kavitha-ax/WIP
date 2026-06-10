@@ -39,7 +39,7 @@ EXTRAS = ROOT / "extras"
 RESULTS = ROOT / "results.json"
 VERIFICATION = ROOT / "verification.json"
 VALIDATION = ROOT / "validation.json"
-SWEEP_RESULTS = FIGDIR / "sweep_results.json"
+SWEEP_RESULTS = ROOT / "results" / "sweep_results.json"
 CALIB_RESULTS = XVALDIR / "calibration.json"
 # Hand-read digitized paper Fig. 4 data (authoritative marker values, produced by
 # extras/verify_digitization.py from the published figures).
@@ -49,8 +49,12 @@ DIG_FIG4B_CSV = EXTRAS / "fig4b_coupling_efficiency_vs_duty.csv"
 # Twin result figures (filenames the figures/gen_*.py generators write).
 FIGURES = {
     "baseline_spectrum": "baseline_spectrum.png",
+    "fiber_to_fiber_setup": "fiber_to_fiber_setup.png",
     "fig4a": "fig4a_lambda_vs_period.png",
     "fig4b": "fig4b_ce_vs_dc.png",
+    "fig4a_100": "fig4a_lambda_vs_period_etch100.png",
+    "fig4b_100": "fig4b_ce_vs_dc_etch100.png",
+    "max_ce_comparison": "max_ce_comparison.png",
 }
 # Paper figure images (in extras/, from the paper-parsing step). The parser names
 # them "<paper>_img-N.png": img-1 = Fig. 1, img-2 = Fig. 2(a) device cross-section,
@@ -150,36 +154,36 @@ def baseline_kpis() -> dict:
 
 
 def calibrated_baseline() -> dict:
-    """Twin KPIs at the calibrated etch=100 nm baseline (from calibration.json,
-    case E), if available."""
-    cal = _load(CALIB_RESULTS)
-    for row in cal.get("cases", []):
-        if row.get("tag", "").startswith("E"):
-            return row
-    return {}
+    """Twin KPIs at the calibrated etch=100 nm baseline: the best-design point
+    (Lambda=690 nm, DC=0.35) of the 'etch100' sweep grid in
+    results/sweep_results.json, if available."""
+    g = _sweep_by_pd("etch100")
+    return g.get((int(round(S.PERIOD * 1e3)), round(S.DUTY_CYCLE, 2)), {})
 
 
 def baseline_comparison_table() -> list[dict]:
-    """Headline paper-vs-twin table (peak CE, bandwidths, lambda_c, optimal DC),
-    twin shown at both the nominal 70 nm and the calibrated 100 nm etch."""
+    """Headline paper-vs-twin table (peak CE, bandwidths, lambda_c) at the
+    nominal 70 nm etch, with the calibrated etch=100 nm best-design point
+    (from the 'etch100' sweep grid) as a side column."""
     k70 = baseline_kpis()
     kcal = calibrated_baseline()
+    _c100 = "etch=100 nm (calibrated)"
     rows = [
         {"metric": "peak CE (dB)", "paper": _fmt(S.PAPER_CE_DB, 1),
          "twin etch=70 nm": _fmt(k70.get("ce_peak_db")),
-         "twin etch=100 nm": _fmt(kcal.get("ce_peak_db")),
+         _c100: _fmt(kcal.get("ce_peak_db")),
          "Δ (70 nm)": _delta(k70.get("ce_peak_db"), S.PAPER_CE_DB)},
         {"metric": "1-dB BW (nm)", "paper": _fmt(S.PAPER_BW_1DB_NM, 0),
          "twin etch=70 nm": _fmt(k70.get("bw_1db_nm"), 1),
-         "twin etch=100 nm": _fmt(kcal.get("bw_1db_nm"), 1),
+         _c100: _fmt(kcal.get("bw_1db_nm"), 1),
          "Δ (70 nm)": _delta(k70.get("bw_1db_nm"), S.PAPER_BW_1DB_NM, 1)},
         {"metric": "3-dB BW (nm)", "paper": _fmt(S.PAPER_BW_3DB_NM, 0),
          "twin etch=70 nm": _fmt(k70.get("bw_3db_nm"), 1),
-         "twin etch=100 nm": _fmt(kcal.get("bw_3db_nm"), 1),
+         _c100: _fmt(kcal.get("bw_3db_nm"), 1),
          "Δ (70 nm)": _delta(k70.get("bw_3db_nm"), S.PAPER_BW_3DB_NM, 1)},
         {"metric": "central λc (nm)", "paper": _fmt(S.PAPER_LAMBDA_C_NM, 0),
          "twin etch=70 nm": _fmt(k70.get("lambda_c_nm"), 1),
-         "twin etch=100 nm": _fmt(kcal.get("lambda_c_nm"), 1),
+         _c100: _fmt(kcal.get("lambda_c_nm"), 1),
          "Δ (70 nm)": _delta(k70.get("lambda_c_nm"), S.PAPER_LAMBDA_C_NM, 0)},
     ]
     return rows
@@ -262,9 +266,10 @@ def _sweep_by_pd(grid_key: str) -> dict:
     return out
 
 
-def fig4_trend_table(grid_key: str = "etch100") -> list[dict]:
+def fig4_trend_table(grid_key: str = "etch70") -> list[dict]:
     """λc vs grating period at DC=35% (paper Fig. 4(a): 'λc scales almost
-    linearly with the grating period'). Defaults to the calibrated etch."""
+    linearly with the grating period'). Defaults to the nominal 70 nm etch;
+    pass grid_key='etch100' for the calibrated family."""
     g = _sweep_by_pd(grid_key)
     rows, prev = [], None
     for per in S.SWEEP_PERIODS_NM:
@@ -278,13 +283,13 @@ def fig4_trend_table(grid_key: str = "etch100") -> list[dict]:
     return rows
 
 
-def optimal_dc_table(grid_key: str = "etch100") -> list[dict]:
+def optimal_dc_table(grid_key: str = "etch70") -> list[dict]:
     """Locate the twin's OWN duty-cycle optimum and show how flat it is.
 
     All CE values are the twin's (lossless) peak CE — this table is about the
     *location* of the optimum (twin vs paper) and the twin-internal *flatness*
-    around it, NOT about the twin-vs-paper CE magnitude (the lossless twin runs
-    ~0.4 dB above the measured device; that is the separate peak-CE limitation).
+    around it, NOT about the twin-vs-paper CE magnitude (the lossless twin sits
+    slightly above the measured device; that is the separate peak-CE check).
     The last column is the twin's own CE penalty for sitting at DC=0.35 instead of
     its best DC (so a small value = flat optimum)."""
     g = _sweep_by_pd(grid_key)
@@ -313,10 +318,11 @@ def sweep_available() -> bool:
     return SWEEP_RESULTS.exists()
 
 
-def fig4a_paper_vs_twin_table(dc: float = 0.35, grid_key: str = "etch100") -> list[dict]:
-    """Per-period λc: digitized paper Fig. 4(a) vs the twin (calibrated etch) at a
-    given duty cycle. Quantifies how well the calibrated-etch sweep overlays the
-    measured paper data (the nominal-etch twin is ~+65 nm higher)."""
+def fig4a_paper_vs_twin_table(dc: float = 0.35, grid_key: str = "etch70") -> list[dict]:
+    """Per-period λc: digitized paper Fig. 4(a) vs the twin at a given duty
+    cycle. At the nominal 70 nm etch the twin runs ~+70 nm above the measured
+    data (the etch-depth / slit-fill assumption residual); the calibrated
+    etch=100 nm family (grid_key='etch100') closes most of that offset."""
     g = _sweep_by_pd(grid_key)
     paper = digitized_fig4a().get(round(dc, 2), {})
     pmap = {int(round(p)): w for p, w in zip(paper.get("period_nm", []),

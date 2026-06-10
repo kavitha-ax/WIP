@@ -245,7 +245,8 @@ def shared_constants_table():
         ("c-Si etch depth (nominal)", "e", f"{T_ETCH_NOMINAL*1e3:.0f}", "nm",
          "paper Sec. 3 (deep etch into the c-Si)"),
         ("c-Si etch depth (calibrated)", "e*", f"{T_ETCH_CALIBRATED*1e3:.0f}", "nm",
-         "THIS WORK (closes the lambda_c offset; see cross_validation/)"),
+         "THIS WORK — calibration knob for the lambda_c offset; swept as the "
+         "'etch100' grid in results/sweep_results.json (notebook calibration section)"),
         ("Trench c-Si remaining", "h-e", f"{(T_SI-T_ETCH_NOMINAL)*1e3:.0f}", "nm",
          "derived (etched region: a-Si removed, 150 nm c-Si left)"),
         ("Tooth stack height", "h+o", f"{(T_SI+T_OVERLAY)*1e3:.0f}", "nm",

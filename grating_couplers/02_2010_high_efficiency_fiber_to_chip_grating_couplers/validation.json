@@ -1,6 +1,6 @@
 {
   "stage": "baseline",
-  "description": "Code-to-reality rubric: the twin outputs (results.json) compared to the paper's reported best-design values. The simulation uses the paper's NOMINAL inputs (etch = 70 nm). Peak CE and both bandwidths are gating; the central wavelength is informational at the nominal etch because it is governed by an unobservable process parameter (the actual etch depth) — see cross_validation/, where opening the etch to 100 nm recovers lambda_c to +3 nm and is gated there. Directionality is informational (the paper reports no single number, only that the overlay makes the grating highly directional).",
+  "description": "Code-to-reality rubric: the twin outputs (results.json, produced by the single-device engine gc_fdtd.py) compared to the paper's reported best-design values. The simulation uses the paper's NOMINAL inputs (etch = 70 nm). CE is referenced to the measured launched slab-mode power (mode_launch monitor), the physically correct normalization — cross-checked to < 0.01 dB against a two-coupler fiber-to-fiber replica of the paper's actual IL/2 measurement (results/f2f_results.json). Peak CE and both bandwidths are gating; the central wavelength is informational at the nominal etch because it is governed by unobservable process parameters (etch depth / slit fill) — the calibrated etch = 100 nm family is swept separately (results/sweep_results.json, grid 'etch100'). Directionality is informational (the paper reports no single number).",
   "reference": "Vermeulen et al., Opt. Express 18(17), 18278 (2010), abstract / Sec. 4 / Fig. 4",
   "checks": [
     {
@@ -8,35 +8,42 @@
       "result_key": "ce_peak_db",
       "paper_value": -1.6, "tolerance": 0.5, "tolerance_type": "abs", "unit": "dB",
       "source": "abstract / Sec. 4 (best design Lambda=690 nm, DC=35%)",
-      "note": "Gated against the paper's MEASURED headline (-1.6 dB), which carries fabrication / un-annealed-a-Si / sidewall-scattering loss. The lossless-material twin (-1.17 dB / 76.5 %) sits between that and the paper's OWN simulated ~80 % upper limit (~-0.97 dB, Sec. 2) — i.e. consistent with both, and within the +/-0.5 dB tolerance vs the measured value. The bare 2-D efficiency before the xi finite-width correction is ~79 % (-1.03 dB), matching the paper's ~80 % almost exactly."
+      "note": "Gated against the paper's MEASURED headline (-1.6 dB, extracted as fiber-to-fiber insertion loss / 2). The lossless-material twin gives -1.53 dB — 0.07 dB ABOVE the measured device, as an idealized model should sit. Cross-checks: the fiber-to-fiber replica's per-coupler IL/2 = -1.49 dB and its chip->fiber decomposition = -1.53 dB (results/f2f_results.json; README.md, peak-CE comparison section). Normalizing to the upward power instead would discard the directionality/R/T losses the paper's measurement pays."
     },
     {
       "name": "1-dB bandwidth",
       "result_key": "bw_1db_nm",
       "paper_value": 44.0, "tolerance": 0.15, "tolerance_type": "rel", "unit": "nm",
       "source": "Sec. 4",
-      "note": "Contiguous width where CE_dB >= peak - 1 dB."
+      "note": "Contiguous width around the peak where CE_dB >= peak - 1 dB, threshold crossings linearly interpolated. Twin: 49.6 nm (+12.7%, within the 15% gate)."
     },
     {
       "name": "3-dB bandwidth",
       "result_key": "bw_3db_nm",
       "paper_value": 80.0, "tolerance": 0.15, "tolerance_type": "rel", "unit": "nm",
       "source": "abstract / Sec. 4",
-      "note": "Contiguous width where CE_dB >= peak - 3 dB; FDTD is typically a touch wider than a measured device."
+      "note": "Contiguous width around the peak where CE_dB >= peak - 3 dB. Twin: 86.7 nm (+8.3%, within the 15% gate); FDTD of a lossless uniform grating is generically a touch wider than the measured device."
     },
     {
       "name": "central wavelength (nominal etch)",
       "result_key": "lambda_c_nm",
       "paper_value": 1530.0, "tolerance": null, "unit": "nm",
       "source": "Sec. 4",
-      "note": "INFORMATIONAL at the nominal 70 nm etch — the twin red-shifts ~+67 nm here. lambda_c is set by the grating effective index, which depends on the etch depth (unobservable from the paper). The cross_validation/ calibration shows etch = 100 nm closes the offset to +3 nm and gates it there."
+      "note": "INFORMATIONAL at the nominal 70 nm etch — the twin sits at 1600.8 nm (+71 nm), in exact agreement with the fiber-to-fiber replica (so the offset is physics-vs-assumptions, not pipeline). lambda_c is set by the grating effective index, which depends on the etch depth and on whether the index-matching fluid fills the etched slits — both unobservable from the paper. The calibrated etch = 100 nm family is swept in results/sweep_results.json (grid 'etch100', notebook calibration section); air slits are testable via CGCParams(n_slit=1.0)."
     },
     {
       "name": "upward directionality at lambda_c",
       "result_key": "directionality_at_lc", "transform": "pct",
       "paper_value": null, "tolerance": null, "unit": "%",
       "source": "paper Sec. 1/2 (qualitative: the overlay enhances directionality)",
-      "note": "INFORMATIONAL — the paper gives no single number, only that the a-Si overlay yields high upward directionality (vs the 35-45 % substrate loss of a plain SOI grating, Sec. 1). The twin reports a high upward fraction here, consistent with that claim."
+      "note": "INFORMATIONAL — the paper gives no single number, only that the a-Si overlay yields high upward directionality (vs the 35-45 % substrate loss of a plain SOI grating, Sec. 1). Twin: 94 % upward at the peak."
+    },
+    {
+      "name": "energy-budget closure at lambda_c",
+      "result_key": "budget_closure_at_lc",
+      "paper_value": null, "tolerance": null, "unit": "-",
+      "source": "twin-internal consistency guard (not a paper value)",
+      "note": "INFORMATIONAL self-check: (P_up + P_down + R + T) / P_launch should be ~1 (twin: 0.997 at the peak). Guards against normalization regressions — clipped monitors or in-domain facets would leave power uncaptured, distorting both the spectrum and the CE normalization."
     }
   ]
 }
