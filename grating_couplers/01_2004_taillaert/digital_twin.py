@@ -19,8 +19,9 @@ def _():
     import gc_schematic as SCH
     import gc_specs as S
 
-    # analytic apodization seed (stage 1) — period from phase matching, no GA chirp
-    SEED = [0.609, 0.0, 0.80, 6.09, 5.2, S.T_BOX, S.ETCH_DEPTH]
+    # analytic apodization seed (stage 1) — period from phase matching, no GA chirp;
+    # alpha_max = 0.40 is the physical peak leakage (1/um)
+    SEED = [0.609, 0.0, 0.40, 6.09, 5.2, S.T_BOX, S.ETCH_DEPTH]
 
     def pair(paper_tag, twin_tag, w=380):
         """Paper figure (left) vs twin reproduction (right), side by side."""
@@ -336,19 +337,14 @@ def _(mo, pair):
             coupler. Four curves: the optimized target Gaussian $G^2(z)$, the captured
             fraction $\int_0^z G^2$, the theoretical $\alpha(z)$, and the **simulated**
             as-radiated $G^2(z)$ of the GA-optimized design. After optimization the simulated
-            beam tracks the Gaussian (overlap $M\approx97\%$, vs the ~69% seed in stage 1).
+            beam tracks the Gaussian (overlap $M\approx97.7\%$, vs the ~69% seed in stage 1).
             """
         ),
         pair("fig3", "apodization", w=420),
         mo.md(
             r"""
-            **Note that:** 
-            - the $G^2(z)$ curve in the original Fig 3 has wrong magnitudes or wrong
+            **Note that:** the $G^2(z)$ curve in the original Fig 3 has wrong magnitudes or wrong
             normalizations for $G^2(z)$. 
-            - With the desired output Gaussian beam with mfd of 5.2 microns, the optimal
-            leakage factor is not around 0.37 but arouond 0.33. However, via grid searching
-            on $w_0$ and $z_0$, fixing $z_0=6$, we found when $w_0=4.9$, the optimal 
-            $\alpha\approx 0.374$. 
             """
         )
     ])

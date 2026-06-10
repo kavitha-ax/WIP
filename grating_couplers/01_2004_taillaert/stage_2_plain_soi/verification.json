@@ -36,7 +36,7 @@
   },
   "sim_params": {
     "builder": "plain_soi",
-    "params": [0.6270, 0.1060, 0.6767, 5.957, 5.024, 0.925, 0.100],
-    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner). `--run` re-simulates these on the cloud over the full spectrum."
+    "params": [0.6270, 0.1060, 0.33835, 5.957, 5.024, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner); alpha_max is the physical peak leakage (1/um). `--run` re-simulates these on the cloud over the full spectrum."
   }
 }

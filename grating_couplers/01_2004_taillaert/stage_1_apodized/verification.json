@@ -23,7 +23,7 @@
   },
   "sim_params": {
     "builder": "apodized_seed",
-    "params": [0.609, 0.0, 0.80, 6.09, 5.2, 0.925, 0.100],
-    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] for the A6 analytic seed (period from phase matching, no GA phase-front correction). `--run` simulates it on the cloud."
+    "params": [0.609, 0.0, 0.40, 6.09, 5.2, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] for the A6 analytic seed (period from phase matching, no GA phase-front correction); alpha_max is the physical peak leakage (1/um). `--run` simulates it on the cloud."
   }
 }

@@ -76,8 +76,12 @@ MIN_GROOVE = 0.030         # um — smallest groove width (fab limit; matches pa
 PARAM_LABELS = ["period", "chirp", "alpha_max", "z0", "w0d", "t_box", "etch_depth"]
 
 # GA-optimized winners reproduced on the cloud (cached; see results/*.json).
-BEST_PLAIN = [0.6270, 0.1060, 0.6767, 5.957, 5.024, 0.925, 0.100]   # plain SOI
-BEST_DBR = [0.6101, 0.0757, 1.2850, 6.813, 5.355, 0.925, 0.100]     # + 2-pair DBR
+# alpha_max is the PHYSICAL peak leakage (1/um). The GA originally searched the
+# Eq.-3 2*alpha convention (0.6767 / 1.2850); halving both alpha_max and the
+# Eq.-3 output in grooves_from_params leaves the groove geometry bit-identical,
+# so the cached cloud results still correspond exactly to these vectors.
+BEST_PLAIN = [0.6270, 0.1060, 0.33835, 5.957, 5.024, 0.925, 0.100]  # plain SOI
+BEST_DBR = [0.6101, 0.0757, 0.64250, 6.813, 5.355, 0.925, 0.100]    # + 2-pair DBR
 
 
 # ============================================================================
@@ -211,8 +215,10 @@ def grooves_from_params(p):
     ``p = [period, chirp, alpha_max, z0, w0d, t_box, etch_depth]`` (paper recipe).
 
     Chirped period Lambda_i = period*(1 + chirp*(i - N/2)/N); the target Gaussian
-    G^2(z) sets the required leakage alpha~(z) (Eq. 3); the sin^2 duty law inverts
-    it to a duty f_i, quantized to a 5 nm grid and clamped to [30 nm, Lambda/2].
+    G^2(z) sets the required leakage via Eq. 3 (``required_alpha`` returns 2*alpha,
+    halved here to the physical alpha(z)); the sin^2 duty law inverts it to a duty
+    f_i, quantized to a 5 nm grid and clamped to [30 nm, Lambda/2]. ``alpha_max``
+    is the physical peak leakage (1/um) the etch reaches at f = 0.5.
     Returns (z_centres, groove_widths, total_length). Used in stages 1-3."""
     period, chirp, alpha_max, z0, w0d, t_box, etch_depth = p
     periods = period * (1 + chirp * (np.arange(N_GROOVES) - N_GROOVES / 2) / N_GROOVES)
@@ -221,8 +227,8 @@ def grooves_from_params(p):
     L = edges[-1]
     z = np.linspace(0, L, 3000)
     ta, _, _ = required_alpha(z, z0, w0d)
-    ta = np.interp(zc, z, ta)
-    fg = np.arcsin(np.sqrt(np.clip(ta / alpha_max, 0, 1))) / np.pi
+    alpha = np.interp(zc, z, ta) / 2.0
+    fg = f_of_alpha(alpha, alpha_max)
     gw = np.round(np.clip(fg * periods, MIN_GROOVE, 0.5 * periods) / 0.005) * 0.005
     return zc, gw, L
 

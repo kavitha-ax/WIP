@@ -36,7 +36,7 @@
   },
   "sim_params": {
     "builder": "dbr",
-    "params": [0.6101, 0.0757, 1.2850, 6.813, 5.355, 0.925, 0.100],
-    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner). `--run` re-simulates with the DBR over the full spectrum and sweeps etch = 90/100/110 nm."
+    "params": [0.6101, 0.0757, 0.6425, 6.813, 5.355, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner); alpha_max is the physical peak leakage (1/um). `--run` re-simulates with the DBR over the full spectrum and sweeps etch = 90/100/110 nm."
   }
 }

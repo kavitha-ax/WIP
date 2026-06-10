@@ -275,9 +275,12 @@ def optimize(with_dbr=False, pop=10, gen=6, elite=2, seed=0):
     results instead re-simulate the cached ``gc_specs.BEST_*`` params."""
     rng = np.random.default_rng(seed)
     tag = "DBR" if with_dbr else "plainSOI"
+    # alpha_max bounds are the PHYSICAL peak leakage (1/um), matching the
+    # gc_specs.grooves_from_params convention (the original GA searched the
+    # Eq.-3 2*alpha convention, 0.40-1.30).
     #             period  chirp  alpha_max  z0   w0d  t_box  etch
-    LO = np.array([0.580, -0.15, 0.40, 5.0, 4.5, 0.925, 0.100])
-    HI = np.array([0.660, 0.15, 1.30, 7.0, 6.0, 0.925, 0.100])
+    LO = np.array([0.580, -0.15, 0.20, 5.0, 4.5, 0.925, 0.100])
+    HI = np.array([0.660, 0.15, 0.65, 7.0, 6.0, 0.925, 0.100])
     seed_vec = np.array(S.BEST_DBR if with_dbr else S.BEST_PLAIN)
 
     def evaluate(popn, gtag):
