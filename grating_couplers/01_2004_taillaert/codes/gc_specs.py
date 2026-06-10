@@ -2,13 +2,15 @@
 
 Used in: **all stages**. Every other module imports its constants/targets here so
 the four stages stay numerically consistent:
-  - mode_solve_neff.py / stage_0 (slab indices, materials),
+  - stage_0 (slab indices, materials, the local ModeSolver compute() at the bottom),
   - gc_fdtd.py / stages 1-3 (geometry constants, apodization recipe),
   - gc_figures.py, gc_results.py, gc_schematic.py, validate.py, digital_twin.py
     (paper-reported targets + the apodization math used to redraw the figures).
 
-Pure numpy/scipy only — it imports **no** tidy3d, so the replay / validation /
-notebook paths never need cloud credentials.
+Importing this module needs numpy/scipy only — tidy3d is imported **lazily**,
+inside the stage-0 ModeSolver helpers at the bottom (used solely by
+``stage_0_uniform/run_stage.py --run``), so the replay / validation / notebook
+paths never need tidy3d or cloud credentials.
 
 Reference
 ---------
@@ -273,3 +275,148 @@ def uniform_overlap_ceiling(n_aw=400, n_s=400):
                 best, best_pars = ov, {"alpha_w": float(a), "z0_over_w": float(s)}
         curve[ia] = ov_s
     return best, best_pars, {"alpha_w": a_grid.tolist(), "overlap": curve.tolist()}
+
+
+# ============================================================================
+# Stage 0 — tidy3d local ModeSolver (slab + 12-um strip) and the local compute()
+# ============================================================================
+# The stage-0 recompute path: ``stage_0_uniform/verification.json`` points
+# ``sim_params = {builder: "modesolver", module: "gc_specs"}`` here, and
+# ``common.run_stage_main`` calls :func:`compute` under ``--run``. It provides:
+#   (1) tidy3d's vectorial ModeSolver for the 3-layer slab and the 12-um SOI
+#       *strip* — the 3-D -> 2-D reduction check (paper Fig. 2): strip n_eff ~
+#       slab n_eff justifies psi(x,y) ~= psi1(x) psi2(y); the analytic slab
+#       dispersion it is checked against is :func:`slab_te_analytic` above;
+#   (2) :func:`compute`, which bundles the n_eff block with the ~80%
+#       uniform-grating ceiling (:func:`uniform_overlap_ceiling`, pure numpy).
+# The ModeSolver runs LOCALLY (``ms.solve()``; no cloud, no FlexCredits) but
+# needs tidy3d, so the import is deferred to :func:`_tidy3d` — the replay /
+# validation / notebook paths import gc_specs without ever touching tidy3d.
+
+_MS_INF = 1.0e3
+MSPW = 80  # fine grid: staircased Si interfaces need this to reproduce analytic ~1e-3
+
+
+def _tidy3d():
+    """Deferred tidy3d import + the shared media; only stage-0 ``--run`` pays it."""
+    import tidy3d as td
+    from tidy3d.plugins.mode import ModeSolver
+
+    td.config.logging_level = "ERROR"
+    media = {
+        "si": td.Medium(permittivity=N_SI ** 2),
+        "oxt": td.Medium(permittivity=N_TOP ** 2),
+        "oxb": td.Medium(permittivity=N_BOX ** 2),
+    }
+    return td, ModeSolver, media
+
+
+def slab_neff_modesolve(d, lda=LAMBDA0):
+    """TE0 index of the slab (top oxide / Si core thickness d / semi-infinite BOX)
+    via the local 2-D (x-invariant) ModeSolver. Returns Re(n_eff)."""
+    td, ModeSolver, mat = _tidy3d()
+    freq = td.C_0 / lda
+    y_hi, y_lo = d + T_TOP, -2.0
+    yc, Ly = 0.5 * (y_hi + y_lo), y_hi - y_lo
+    structs = [
+        td.Structure(geometry=td.Box.from_bounds((-_MS_INF, 0, -_MS_INF), (_MS_INF, y_hi, _MS_INF)), medium=mat["oxt"]),
+        td.Structure(geometry=td.Box.from_bounds((-_MS_INF, y_lo, -_MS_INF), (_MS_INF, 0, _MS_INF)), medium=mat["oxb"]),
+        td.Structure(geometry=td.Box.from_bounds((-_MS_INF, 0, -_MS_INF), (_MS_INF, d, _MS_INF)), medium=mat["si"]),
+    ]
+    sim = td.Simulation(
+        center=(0, yc, 0), size=(0, Ly, 2.0),
+        grid_spec=td.GridSpec.auto(min_steps_per_wvl=MSPW, wavelength=lda),
+        structures=structs, sources=[], run_time=1e-13,
+        boundary_spec=td.BoundarySpec(x=td.Boundary.periodic(), y=td.Boundary.pml(), z=td.Boundary.pml()),
+    )
+    ms = ModeSolver(simulation=sim, plane=td.Box(center=(0, yc, 0), size=(td.inf, Ly - 0.4, 0)),
+                    mode_spec=td.ModeSpec(num_modes=2, target_neff=N_SI), freqs=[freq])
+    data = ms.solve()
+    nes = [complex(data.n_eff.isel(mode_index=i).values.ravel()[0]) for i in range(2)]
+    tes = [float(np.asarray(data.TE_fraction.isel(mode_index=i).values).ravel()[0]) for i in range(2)]
+    te0 = [i for i in range(2) if tes[i] > 0.5] or [int(np.argmax(tes))]
+    return float(max(nes[i].real for i in te0))
+
+
+def strip_neff(w_strip=12.0, t_box=T_BOX, num_modes=6, mspw=22):
+    """Fully-vectorial 2-D ModeSolver quasi-TE0 index of a ``w_strip``-um SOI strip
+    (top oxide / 220 nm Si core / BOX / semi-infinite oxide below — no substrate,
+    matching the analytic slab). Returns (neff_real, TE_fraction, core_confinement)."""
+    td, ModeSolver, mat = _tidy3d()
+    freq0 = td.C_0 / LAMBDA0
+    x_pad = 4.0
+    Lx = w_strip + 2 * x_pad
+    y_hi, y_lo = T_SI + T_TOP, -(t_box + 0.6)
+    structs = [
+        td.Structure(geometry=td.Box.from_bounds((-_MS_INF, 0, -_MS_INF), (_MS_INF, y_hi, _MS_INF)), medium=mat["oxt"]),
+        td.Structure(geometry=td.Box.from_bounds((-_MS_INF, -_MS_INF, -_MS_INF), (_MS_INF, 0, _MS_INF)), medium=mat["oxb"]),
+        td.Structure(geometry=td.Box(center=(0, T_SI / 2, 0), size=(w_strip, T_SI, td.inf)), medium=mat["si"]),
+    ]
+    sim = td.Simulation(
+        center=(0, (y_lo + y_hi) / 2, 0), size=(Lx, y_hi - y_lo, 2.0),
+        grid_spec=td.GridSpec.auto(min_steps_per_wvl=mspw, wavelength=LAMBDA0),
+        structures=structs, sources=[], run_time=1e-13,
+        boundary_spec=td.BoundarySpec(x=td.Boundary.pml(), y=td.Boundary.pml(), z=td.Boundary.periodic()),
+    )
+    plane = td.Box(center=(0, (y_lo + y_hi) / 2, 0), size=(Lx - 0.5, (y_hi - y_lo) - 0.2, 0))
+    ms = ModeSolver(simulation=sim, plane=plane,
+                    mode_spec=td.ModeSpec(num_modes=num_modes, target_neff=2.84), freqs=[freq0])
+    data = ms.solve()
+    E2 = (np.abs(data.Ex) ** 2 + np.abs(data.Ey) ** 2 + np.abs(data.Ez) ** 2).sel(f=freq0)
+    xc, yc = E2.x.values, E2.y.values
+    core_mask = (np.abs(xc)[:, None] < w_strip / 2 + 0.1) & (yc[None, :] >= -0.02) & (yc[None, :] <= T_SI + 0.02)
+    confs, nes = [], []
+    for i in range(num_modes):
+        e2 = np.real(E2.isel(mode_index=i).sum(dim="z").transpose("x", "y").values)
+        confs.append(float(e2[core_mask].sum() / e2.sum()))
+        nes.append(complex(data.n_eff.isel(mode_index=i).values.ravel()[0]))
+    core = [i for i, c in enumerate(confs) if c > 0.5] or [int(np.argmax(confs))]
+    j = core[0]
+    Ex = data.Ex.isel(mode_index=j).sel(f=freq0).squeeze()
+    field = {"x": Ex.x.values.tolist(), "y": Ex.y.values.tolist(),
+             "Ex": np.real(Ex.transpose("x", "y").values).tolist(),
+             "w_strip": w_strip, "neff": float(nes[j].real)}
+    return float(nes[j].real), field, float(confs[j])
+
+
+def compute_neff(etch_grid=None):
+    """Stage-0 effective-index block: analytic vs ModeSolver slab n_eff (unetched
+    + etched sweep) and the 12-um strip n_eff (3D->2D reduction). Local; no cloud."""
+    if etch_grid is None:
+        etch_grid = np.round(np.linspace(0.0, 0.16, 33), 4)
+    neff_unetch = slab_neff_modesolve(T_SI)
+    neff_etched = [slab_neff_modesolve(T_SI - ed) for ed in etch_grid]
+    neff_etched_analytic = [slab_te_analytic(T_SI - ed) for ed in etch_grid]
+    neff_slab_analytic = slab_te_analytic(T_SI)
+    neff_strip, strip_field, conf = strip_neff(12.0)
+    return {
+        "_strip_field": strip_field,  # popped by compute() -> saved as npz (Fig. 2)
+        "neff_unetch": round(neff_unetch, 4),
+        "neff_slab_analytic": round(neff_slab_analytic, 4),
+        "neff_strip": round(neff_strip, 4),
+        "strip_core_confinement": round(conf, 3),
+        "dneff_strip_slab": round(abs(neff_strip - neff_slab_analytic), 4),
+        "implied_n_si_paper": round(implied_n_si(), 4),
+        "ed_grid": [float(x) for x in etch_grid],
+        "neff_etched": [round(x, 4) for x in neff_etched],
+        "neff_etched_analytic": [round(x, 4) for x in neff_etched_analytic],
+    }
+
+
+def compute() -> dict:
+    """Full stage-0 results: the effective-index block (compute_neff) plus the
+    ~80% uniform-grating Gaussian-overlap ceiling (pure numpy). This is what
+    ``common.run_stage_main`` calls for the ``modesolver`` builder under --run.
+    The 12-um strip mode field (Fig. 2) is cached to results/stage0_strip_field.npz."""
+    from pathlib import Path
+
+    d = compute_neff()
+    sf = d.pop("_strip_field", None)
+    if sf:
+        out = Path(__file__).resolve().parent.parent / "results" / "stage0_strip_field.npz"
+        np.savez(out, x=np.array(sf["x"]), y=np.array(sf["y"]), Ex=np.array(sf["Ex"]))
+    mx, pars, curve = uniform_overlap_ceiling()
+    d["uniform_overlap_max"] = round(mx, 4)
+    d["uniform_overlap_alpha_w"] = round(pars["alpha_w"], 3)
+    d["uniform_ceiling_curve"] = curve
+    return d

@@ -30,7 +30,7 @@
   },
   "sim_params": {
     "builder": "modesolver",
-    "module": "mode_solve_neff",
-    "note": "Local, no cloud. `run_stage.py --run` recomputes via codes/mode_solve_neff.compute() (analytic + tidy3d ModeSolver slab/strip n_eff; numpy exp-vs-Gaussian ceiling) and rewrites results."
+    "module": "gc_specs",
+    "note": "Local, no cloud. `run_stage.py --run` recomputes via codes/gc_specs.compute() (analytic + tidy3d ModeSolver slab/strip n_eff, tidy3d imported lazily; numpy exp-vs-Gaussian ceiling) and rewrites results."
   }
 }

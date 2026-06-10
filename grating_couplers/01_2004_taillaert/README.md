@@ -60,9 +60,9 @@ Each stage folder has its own `README.md` with the theory, equations, and valida
 ├── requirements.txt  README.md  .env  .env.secrets.example
 ├── codes/                   # shared modules (each docstring names the stage(s) it serves)
 │   ├── gc_specs.py          #   single source of truth: constants, targets, apodization math
+│   │                        #   + stage-0 analytic/ModeSolver n_eff compute() (tidy3d lazy)
 │   ├── common.py            #   generic stage runner + validation scorecard
 │   ├── gc_fdtd.py           #   tidy3d FDTD engine (ONLY cloud-touching file; lazy import)
-│   ├── mode_solve_neff.py   #   stage-0 analytic + ModeSolver slab/strip n_eff (local)
 │   ├── gc_figures.py        #   twin figure generators (-> results/*.png)
 │   ├── gc_schematic.py      #   annotated device schematic
 │   └── gc_results.py        #   loads committed results -> notebook tables

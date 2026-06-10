@@ -193,11 +193,14 @@ def run_stage_main(stage_dir: str | Path, argv: list[str] | None = None) -> bool
         sys.path.insert(0, str(CODES_DIR))
         sp = vrf.get("sim_params", {})
         builder = sp.get("builder")
+        # Each builder returns the COMPLETE stage results dict, so a re-run
+        # replaces the cache outright — merging into the old file would let
+        # stale keys (profile arrays, spectra) survive and disagree with the
+        # freshly recomputed KPIs.
         if builder == "modesolver":
-            sys.path.insert(0, str(here))
-            mod = __import__(sp.get("module", "uniform_methods"))
+            mod = __import__(sp.get("module", "gc_specs"))
             print(f"    [--run] recomputing locally via {mod.__name__}.compute() …")
-            results = {**load_json(results_path), **mod.compute()}
+            results = mod.compute()
             results_path.write_text(json.dumps(results, indent=2))
             print(f"    wrote {results_path}")
         elif not builder:
@@ -206,11 +209,9 @@ def run_stage_main(stage_dir: str | Path, argv: list[str] | None = None) -> bool
         else:
             import gc_fdtd  # lazy: replay never needs tidy3d / credentials
             print(f"    [--run] rebuilding ({builder}) and submitting to cloud…")
-            fresh = gc_fdtd.run_from_verification(
+            results = gc_fdtd.run_from_verification(
                 vrf, data_path=RESULTS_DIR / "data" / f"{stage_name}.hdf5",
                 task_name=f"taillaert_{stage_name}")
-            results = load_json(results_path)
-            results.update(fresh)
             results_path.write_text(json.dumps(results, indent=2))
             print(f"    wrote {results_path}")
     else:

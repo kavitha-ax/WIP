@@ -197,6 +197,7 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
         zc, gw, L = S.grooves_from_params(p)
         z = np.linspace(0, L, 600)
         ta, G2, _ = S.required_alpha(z, p[3], p[4])
+        alpha = ta / 2.0  # required_alpha returns Eq. 3's 2*alpha(z); store physical alpha(z)
         eta2d, D_up, M, P_up, P_dn = eta_at(sd, freq0)
         zr, g2r = radiated_G2(sd, freq0)
         return {
@@ -205,8 +206,8 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
             "period_um": round(float(p[0]), 4), "n_grooves": S.N_GROOVES,
             "smallest_groove_nm": round(float(gw.min() * 1e3), 1),
             "grating_length_um": round(float(L), 3),
-            "alpha_peak_per_um": round(float(np.max(ta)), 4),
-            "z_um": z.tolist(), "alpha_z": ta.tolist(), "G2_z": G2.tolist(),
+            "alpha_peak_per_um": round(float(np.max(alpha)), 4),
+            "z_um": z.tolist(), "alpha_z": alpha.tolist(), "G2_z": G2.tolist(),
             "groove_centers_um": zc.tolist(), "groove_widths_nm": (gw * 1e3).tolist(),
             "radiated_z_um": zr.tolist(), "radiated_G2": g2r.tolist(),
         }
@@ -222,6 +223,7 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
     zc, gw, L = S.grooves_from_params(p)
     zg = np.linspace(0.0, L, 600)
     ta, G2, C = S.required_alpha(zg, p[3], p[4])
+    alpha = ta / 2.0  # required_alpha returns Eq. 3's 2*alpha(z); store physical alpha(z)
     zr, g2r = radiated_G2(sd, freq0)
     out = {
         "with_dbr": with_dbr, "best_params": list(p), "param_labels": S.PARAM_LABELS,
@@ -233,7 +235,7 @@ def run_from_verification(vrf: dict, data_path: str | Path, task_name: str) -> d
         "peak_wl_um": round(float(ldas[int(np.argmax(eta_l))]), 4),
         "bw_1dB_nm": round(S.bw_1dB(np.array(ldas) * 1e3, eta_l), 1),
         "grating_length_um": round(float(L), 3),
-        "z_um": zg.tolist(), "G2_z": G2.tolist(), "alpha_z": ta.tolist(), "C_z": C.tolist(),
+        "z_um": zg.tolist(), "G2_z": G2.tolist(), "alpha_z": alpha.tolist(), "C_z": C.tolist(),
         "radiated_z_um": zr.tolist(), "radiated_G2": g2r.tolist(),
     }
     if with_dbr:

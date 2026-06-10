@@ -243,7 +243,7 @@ def build_scene(stage, *, voxel_nm=20, sim_time_ps=2.0, lead_in_um=3.0,
     objects.append(nf)
 
     return dict(stage=stage, with_dbr=with_dbr, params=params, L=L, voxel_nm=voxel_nm,
-                n_grooves=len(centres_um), n_skipped=n_skipped,
+                lead_in_um=lead_in_um, n_grooves=len(centres_um), n_skipped=n_skipped,
                 objects=objects, constraints=constraints, config=cfg)
 
 
@@ -264,7 +264,11 @@ def run_stage(scene):
     # up_field phasor -> Ey(x); shape (1, n_wl, n_comp, nx, ny, nz)
     ph = np.asarray(ds["up_field"]["phasor"])
     Ey = ph[0, 0, 0].mean(axis=(1, 2)).squeeze()   # average lateral/vertical singleton -> along x
-    x_um = np.arange(Ey.shape[0]) * (scene["voxel_nm"] * 1e-3)
+    # The line monitor spans the grating: x in [lead_in, lead_in + L] (grating
+    # coordinates), not [0, L]. overlap_M is translation-invariant (the fiber
+    # centre is scanned over the same coordinates), but keep the true abscissa
+    # so the samples can be compared against absolute grating positions.
+    x_um = scene["lead_in_um"] + np.arange(Ey.shape[0]) * (scene["voxel_nm"] * 1e-3)
     M = float(gs.overlap_M(Ey, x_um, w0=W0, theta_deg=THETA_DEG, n_top=N_TOP, lda=LAMBDA0))
 
     eta_fiber = float(XI * D_up * M)

@@ -170,7 +170,9 @@ def _fig_stage1(r, rd):
 
     # 1-3 apodization profile before optimization (analytic seed): 4 curves
     if r.get("z_um"):
-        z = np.array(r["z_um"]); G2 = np.array(r["G2_z"]); alpha = np.array(r["alpha_z"]) / 2.0
+        # alpha_z is stored as the physical leakage rate alpha(z) (Eq. 3's 2*alpha halved
+        # at the source in gc_fdtd) — plot it as-is.
+        z = np.array(r["z_um"]); G2 = np.array(r["G2_z"]); alpha = np.array(r["alpha_z"])
         C = cumulative_trapezoid(G2, z, initial=0.0)
         zr = np.array(r["radiated_z_um"]) if r.get("radiated_z_um") else None
         gr = np.clip(np.array(r["radiated_G2"]), 0, None) if r.get("radiated_G2") else None
@@ -188,9 +190,9 @@ def _fig_stage2(r, rd):
     # Fig. 3 reproduction — AFTER optimization: optimized target Gaussian + captured
     # fraction + theory alpha(z) + the simulated as-radiated G^2(z) of the optimized design.
     if r.get("z_um") and r.get("radiated_z_um"):
-        # alpha_z is stored as 2*alpha (paper Eq. 3 LHS); halve it to the physical
-        # leakage rate alpha(z) for the plot — same convention as _fig_stage1.
-        z = np.array(r["z_um"]); G2 = np.array(r["G2_z"]); alpha = np.array(r["alpha_z"]) / 2.0
+        # alpha_z is stored as the physical leakage rate alpha(z) — same convention
+        # as _fig_stage1.
+        z = np.array(r["z_um"]); G2 = np.array(r["G2_z"]); alpha = np.array(r["alpha_z"])
         C = np.array(r["C_z"]) if r.get("C_z") else cumulative_trapezoid(G2, z, initial=0.0)
         zr = np.array(r["radiated_z_um"]); gr = np.clip(np.array(r["radiated_G2"]), 0, None)
         fig, ax = plt.subplots(figsize=(6, 5))

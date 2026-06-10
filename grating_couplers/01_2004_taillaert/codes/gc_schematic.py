@@ -9,8 +9,9 @@ Si/SiO2 quarter-wave DBR), with the fiber Gaussian spot above the grating.
 
 from __future__ import annotations
 
-import matplotlib
-matplotlib.use("Agg")
+# No backend is forced here: this module only RETURNS figures (it never shows or
+# saves them), and switching the global backend would clobber the importer's —
+# notably marimo's, which renders the returned Figure itself.
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle

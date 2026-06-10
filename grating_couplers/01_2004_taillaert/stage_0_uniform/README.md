@@ -18,7 +18,7 @@ It gives both the unetched ($d=t_\mathrm{Si}$) and etched ($d=t_\mathrm{Si}-\tex
 - the 12-µm strip quasi-TE₀ index → 3-D→2-D reduction $\psi(x,y)\approx\psi_1(x)\psi_2(y)$;
 - the exp-vs-Gaussian overlap ceiling (pure numpy).
 
-All in `codes/mode_solve_neff.compute()` (+ `gc_specs.uniform_overlap_ceiling`).
+All in `codes/gc_specs.compute()` (the stage-0 local-compute entry point; its ModeSolver helpers import tidy3d lazily, only under `--run`).
 
 ## Validations *(paper targets; tolerances live in `validation.json`)*
 
