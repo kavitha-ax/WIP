@@ -11,7 +11,7 @@ Digital-twin reproduction of
 A *uniform* 1-D silicon grating coupler on the standard 220-nm SOI platform with
 a **160-nm amorphous-Si overlay**. The overlay plus a 70-nm c-Si etch create a
 constructive $\pi$-phase-shifted up-emission $\to$ high upward directionality $\to$ a
-measured **−1.6 dB** fiber–chip coupling efficiency with a $1\,\mathrm{dB}$ bandwidth of $44\,\mathrm{nm}$ and a $3\,\mathrm{dB}$ bandwidth of $80\,\mathrm{nm}$, the highest reported for a CMOS-pilot-line grating coupler at the time.
+measured **−1.6 dB** fiber–chip coupling efficiency with a $1 \mathrm{dB}$ bandwidth of $44 \mathrm{nm}$ and a $3 \mathrm{dB}$ bandwidth of $80 \mathrm{nm}$, the highest reported for a CMOS-pilot-line grating coupler at the time.
 
 ## The device (paper Fig. 2(d))
 
@@ -48,7 +48,7 @@ $$
 By reciprocity this equals the per-coupler fiber $\to$ chip efficiency the paper
 extracts as **fiber-to-fiber insertion loss / 2**. That equivalence is not
 assumed but **verified**: a two-coupler fiber-to-fiber replica of the actual
-measurement (two identical GCs + a $300\,\mu\mathrm{m}$ waveguide link, tilted-GaussianBeam
+measurement (two identical GCs + a $300 \mu\mathrm{m}$ waveguide link, tilted-GaussianBeam
 input fiber — `codes/gc_fdtd_fiber_to_fiber.py`) agrees with the single-device
 engine to **< 0.01 dB** at the peak (see the peak-CE comparison section below
 and `figures/max_ce_comparison.png`). All slabs extend through the PML, all
@@ -56,9 +56,9 @@ monitors fit inside the domain, and an energy-budget-closure KPI
 ((up+down+R+T)/P_launch = 0.997 at the peak) guards the normalization.
 
 The paper writes the first-order Bragg / phase-matching condition (Sec. 2) as
-$\beta - K = k_z$ with $k_z = \frac{2\pi}{\lambda}\sin\theta$, giving $\lambda_c = \Lambda\,(n_\mathrm{eff} - \sin\theta)$; the
+$\beta - K = k_z$ with $k_z = \frac{2\pi}{\lambda}\sin\theta$, giving $\lambda_c = \Lambda (n_\mathrm{eff} - \sin\theta)$; the
 physically complete projected wavevector in the superstrate of index $n_c$ is
-$n_c\,\frac{2\pi}{\lambda}\sin\theta$ (the form the FDTD fiber overlap uses, $n_c \approx 1.46$). Either
+$n_c \frac{2\pi}{\lambda}\sin\theta$ (the form the FDTD fiber overlap uses, $n_c \approx 1.46$). Either
 way, $\lambda_c$ scales almost linearly with $\Lambda$.
 
 ## Verification vs validation
@@ -175,7 +175,7 @@ access.
 
 ## Results (paper $\to$ twin)
 
-Best design $\Lambda = 690\,\mathrm{nm}$, DC = 35%, h = 220 nm c-Si, o = 160 nm a-Si overlay,
+Best design $\Lambda = 690 \mathrm{nm}$, DC = 35%, h = 220 nm c-Si, o = 160 nm a-Si overlay,
 $\theta = 13^\circ$, TE, n_fluid = 1.46:
 
 | metric | paper (measured) | twin, etch 70 nm (nominal) | twin f2f replica (IL/2) | twin, etch 100 nm (calibrated) |
@@ -186,7 +186,7 @@ $\theta = 13^\circ$, TE, n_fluid = 1.46:
 | central $\lambda_c$ | 1530 nm | 1600.8 nm (+71) | 1598.8 nm | 1538.8 nm (+9) |
 | launch power / budget closure | — | 1.000 W / 0.997 | 1 W beam / GC1 budget = 1.000 | 0.995 |
 
-**All 3 gating checks pass** (`python validate.py`): peak CE within $\pm 0.5\,\mathrm{dB}$ —
+**All 3 gating checks pass** (`python validate.py`): peak CE within $\pm 0.5 \mathrm{dB}$ —
 and on the correct side, 0.07 dB *above* the measured device, as a
 lossless-material idealization should be — and both bandwidths within the 15 %
 gates. The full normalization story and the cross-checks are in the next
@@ -195,21 +195,21 @@ section.
 **Fig. 4 reproduction (both grids run, 35 sims each):**
 
 - **Fig. 4(a)** (`fig4a_lambda_vs_period*.png`): $\lambda_c$ scales almost linearly
-  with $\Lambda$ at every duty cycle, slope $\approx 1.7\,\mathrm{nm/nm}$, exactly as the paper
+  with $\Lambda$ at every duty cycle, slope $\approx 1.7 \mathrm{nm/nm}$, exactly as the paper
   shows. The duty-cycle family starts at DC = 0.30, matching the paper's
   panel. At the nominal etch the twin family runs ~+70 nm above the digitized
   paper markers; at the calibrated 100 nm etch it lands on them (+9 nm at the
   design point).
 - **Fig. 4(b)** (`fig4b_ce_vs_dc*.png`): at the nominal etch the twin's CE
   optimum sits at **DC = 0.35 for all five periods — the paper's optimum** —
-  on a flat $\le 0.05\,\mathrm{dB}$ plateau toward DC = 0.30, with CE falling steeply for
+  on a flat $\le 0.05 \mathrm{dB}$ plateau toward DC = 0.30, with CE falling steeply for
   DC $\ge 0.45$, mirroring the measured curves.
 
 ## Peak-CE comparison — single device vs fiber-to-fiber replica
 
 The paper's headline **−1.6 dB** is **not** a single-device measurement: it is
 the **fiber-to-fiber insertion loss of two identical couplers joined by a
-$300\,\mu\mathrm{m}$ waveguide, divided by two** (per-coupler = IL/2). The twin's baseline,
+$300 \mu\mathrm{m}$ waveguide, divided by two** (per-coupler = IL/2). The twin's baseline,
 by contrast, is a single-device simulation. This section records the
 cross-check that ties the two together.
 
@@ -223,19 +223,19 @@ cross-check that ties the two together.
 
 * **Single device** (`codes/gc_fdtd.py`): one grating, ModeSource injection of
   the slab TE0 mode, a `mode_launch` ModeMonitor right after the source.
-  $\mathrm{CE}(\lambda) = \xi \cdot |\mathrm{overlap}|^2 / (16\,P_{\mathrm{launch}}(\lambda))$,
+  $\mathrm{CE}(\lambda) = \xi \cdot |\mathrm{overlap}|^2 / (16 P_{\mathrm{launch}}(\lambda))$,
   where the overlap is the Snyder–Love overlap of the upward near field with the unit-power
   tilted Gaussian fiber mode, divided by the **measured launched mode power**. The fiber position is optimized over the whole grating span; the
   energy-budget closure KPI guards the normalization.
 * **Fiber-to-fiber replica** (`codes/gc_fdtd_fiber_to_fiber.py`): a tilted
-  `GaussianBeam` input fiber ($13^\circ$, MFD $10.4\,\mu\mathrm{m}$, 1 W), the input grating, a
-  $300\,\mu\mathrm{m}$ 220-nm c-Si link, the mirrored output grating, and a Gaussian-overlap
+  `GaussianBeam` input fiber ($13^\circ$, MFD $10.4 \mu\mathrm{m}$, 1 W), the input grating, a
+  $300 \mu\mathrm{m}$ 220-nm c-Si link, the mirrored output grating, and a Gaussian-overlap
   output fiber — the paper's actual measurement, end to end. It yields the
   per-coupler IL/2 plus two decompositions: **fiber $\to$ chip CE_in** (coupled link
   power / 1 W injected) and **chip $\to$ fiber** (output-fiber power / power
   measured arriving at the output grating). The beam injection is verified by
   budget closure at the input grating (coupled 0.741 + substrate 0.124 +
-  up-reflected 0.136 + wrong-way 0.0001 $\approx 1.000\,\mathrm{W}$ at the peak).
+  up-reflected 0.136 + wrong-way 0.0001 $\approx 1.000 \mathrm{W}$ at the peak).
 
 The two paths normalize CE completely independently (measured launched mode
 power vs a verified 1 W free-space beam), so their agreement validates the
@@ -261,9 +261,9 @@ Findings:
   agree at the peak and overlay across the band. By reciprocity both equal
   the per-coupler fiber $\to$ chip efficiency the paper extracts as IL/2.
 * **Twin vs paper: +0.07 dB.** The four measurement-grounded estimates agree
-  to $\pm 0.06\,\mathrm{dB}$ around $-1.5\,\mathrm{dB}$; the residual spread is method noise (true
+  to $\pm 0.06 \mathrm{dB}$ around $-1.5 \mathrm{dB}$; the residual spread is method noise (true
   Gaussian beam with curvature vs idealized flat-phase overlap, fixed input
-  fiber at $3.9\,\mu\mathrm{m}$ vs optimized $3.69$–$3.76\,\mu\mathrm{m}$, Fabry–Pérot ripple).
+  fiber at $3.9 \mu\mathrm{m}$ vs optimized $3.69$–$3.76 \mu\mathrm{m}$, Fabry–Pérot ripple).
 * **Why measured-launch normalization.** Normalizing CE to the upward-monitor
   power would give the fiber-overlap *quality* of whatever radiates up —
   blind to the directionality/R/T losses the paper's measurement pays — and
@@ -278,7 +278,7 @@ Findings:
 ## Known limitations (understood, not mysterious)
 
 - **Central wavelength.** The single-device twin and the f2f replica agree on
-  $\lambda_c \approx 1599$–$1601\,\mathrm{nm}$ at the nominal inputs — **+71 nm above the paper**. The
+  $\lambda_c \approx 1599$–$1601 \mathrm{nm}$ at the nominal inputs — **+71 nm above the paper**. The
   offset is real physics-vs-assumptions (not pipeline): $\lambda_c$ is set by the
   grating effective index, which depends on the **etch depth** and on whether
   the index-matching **fluid fills the etched slits** — both unobservable from
@@ -294,7 +294,7 @@ Findings:
   measured device (+8…13 %), within the 15 % gates.
 - **Duty-cycle optimum (Fig. 4(b)).** The twin's optimum matches the paper's
   DC = 0.35 at every period, but the plateau toward DC = 0.30 is shallow
-  ($\le 0.05\,\mathrm{dB}$) while tooth-width quantization at the default grid is ~$\pm 4\%$ DC;
+  ($\le 0.05 \mathrm{dB}$) while tooth-width quantization at the default grid is ~$\pm 4\%$ DC;
   `python codes/gc_fdtd.py --fine` provides the grid-convergence check.
 
 ## Explicit modeling assumptions (paper does not specify)
@@ -311,9 +311,9 @@ Findings:
 - **$\xi \approx 0.97$.** An applied finite-width lateral mode-overlap correction
   (~0.13 dB), not a paper value; it enters once per coupler (squared in the
   fiber-to-fiber transmission).
-- **Fiber MFD = $10.4\,\mu\mathrm{m}$.** Assumed standard SMF-28; the paper says only
+- **Fiber MFD = $10.4 \mu\mathrm{m}$.** Assumed standard SMF-28; the paper says only
   "single-mode fiber".
-- **Number of periods = 22** (modeling choice; $15.18\,\mu\mathrm{m}$ grating > the ~$10\,\mu\mathrm{m}$
+- **Number of periods = 22** (modeling choice; $15.18\mu\mathrm{m}$ grating > the ~$10\mu\mathrm{m}$
   fiber footprint). The paper does not state a period count.
 - **Uniform teeth.** The paper deliberately narrows the *first* tooth for
   mask-misalignment robustness and states it does **not** affect coupling
