@@ -1,0 +1,28 @@
+{
+  "stage": "stage_0_uniform",
+  "description": "Code-to-reality rubric for stage 0. Order follows the stage README: (1) the effective-index match (3D->2D reduction), then (2) the ~80% uniform-grating Gaussian-overlap ceiling. Every quantity is checked with a reasonable tolerance and its paper-vs-twin delta reported.",
+  "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Sec. / Fig. 2",
+  "checks": [
+    {
+      "name": "strip vs slab n_eff (3D->2D reduction)",
+      "result_key": "dneff_strip_slab",
+      "paper_value": 0.0, "tolerance": 0.005, "tolerance_type": "abs", "unit": "-",
+      "source": "paper Fig. 2 (n_strip 2.8302 ~ n_slab 2.8309, diff 0.0007)",
+      "note": "Vectorial 12 um strip n_eff ~= analytic slab n_eff confirms psi(x,y)=psi1(x)psi2(y); the lateral width then enters only through xi=0.97."
+    },
+    {
+      "name": "unetched 220 nm slab n_eff",
+      "result_key": "neff_unetch",
+      "paper_value": 2.8309, "tolerance": 0.02, "tolerance_type": "abs", "unit": "-",
+      "source": "paper Sec.",
+      "note": "Twin ~2.849 with standard n_Si=3.476; the paper's 2.8309 implies n_Si~3.458 (see implied_n_si_paper). Within 0.02 either way."
+    },
+    {
+      "name": "uniform-grating Gaussian overlap ceiling",
+      "result_key": "uniform_overlap_max", "transform": "pct",
+      "paper_value": 80.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper (~80%, z-direction only)",
+      "note": "Max overlap of a one-sided exponential radiated beam with a Gaussian; reached at alpha*w ~ 0.69. This ceiling motivates apodization (stage 1)."
+    }
+  ]
+}

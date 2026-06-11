@@ -1,0 +1,42 @@
+{
+  "stage": "stage_2_plain_soi",
+  "title": "Plain-SOI coupler (BOX = 925 nm), GA-optimized apodization",
+  "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Fig. 3 / Fig. 4 (dashed)",
+  "purpose": "Source-to-code rubric for the optimized plain-SOI grating coupler: a genetic algorithm refines the 20-groove apodized design (5 nm steps) on top of the stage-1 seed, raising the Gaussian overlap from ~75% to ~97%. With a bare-Si substrate under the 925 nm BOX the fiber coupling is eta = D_up * M * xi.",
+  "method": "2-D tidy3d FDTD (paper axes) of the GA-optimized design; ModeSource in the access waveguide, up/down flux -> D_up, upper field line -> overlap M. Full spectrum over 1.50-1.60 um. Re-optimization is optional (gc_fdtd.optimize); the committed results re-simulate the cached best params.",
+  "inputs": {
+    "materials": {
+      "n_Si": {"value": 3.476, "unit": "-", "source": "standard c-Si"},
+      "n_top": {"value": 1.46, "unit": "-", "source": "paper (top oxide)"},
+      "n_box": {"value": 1.444, "unit": "-", "source": "paper (BOX)"}
+    },
+    "layer_stack": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper"},
+      "t_BOX": {"value": 925, "unit": "nm", "source": "paper (optimized for plain SOI -> 61%)"},
+      "etch_depth": {"value": 100, "unit": "nm", "source": "paper Fig. 6"},
+      "substrate": {"value": "semi-infinite c-Si", "unit": "-", "source": "paper (no reflector)"}
+    },
+    "grating_geometry": {
+      "n_grooves": {"value": 20, "unit": "-", "source": "paper"},
+      "min_groove": {"value": 30, "unit": "nm", "source": "paper"},
+      "optimization": {"value": "genetic algorithm, 5 nm steps", "unit": "-", "source": "paper"}
+    },
+    "source_and_operating_point": {
+      "lambda0": {"value": 1.55, "unit": "um", "source": "paper"},
+      "theta": {"value": 8, "unit": "deg", "source": "paper (fiber tilt)"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "paper (fiber mode-field diameter)"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper"}
+    },
+    "kpi_definitions": {
+      "M": "overlap of the upward field with the tilted fiber Gaussian (z only).",
+      "D_up": "P_up/(P_up+P_dn), upward directionality.",
+      "xi": "0.97 lateral 3D->2D correction (12 um strip).",
+      "eta_fiber": "D_up * M * xi (independent factors)."
+    }
+  },
+  "sim_params": {
+    "builder": "plain_soi",
+    "params": [0.6270, 0.1060, 0.33835, 5.957, 5.024, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner); alpha_max is the physical peak leakage (1/um). `--run` re-simulates these on the cloud over the full spectrum."
+  }
+}

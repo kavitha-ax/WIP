@@ -1,0 +1,18 @@
+# Self-contained environment for the Taillaert-2004 SOI grating-coupler twin.
+# The replay / validation / notebook paths need only the first block; tidy3d is
+# required ONLY for `run_stage.py --run` (cloud FDTD) and the stage-0 local
+# ModeSolver. This twin was built/validated against the versions below.
+#
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+# Then copy .env.secrets.example -> .env.secrets and add your TIDY3D_API_KEY.
+
+# --- replay / validation / notebook (no cloud) ---
+numpy
+scipy
+matplotlib
+marimo
+
+# --- only needed for `run_stage.py --run` (cloud FDTD / local ModeSolver) ---
+tidy3d==2.11.2
+xarray

@@ -1,0 +1,29 @@
+{
+  "stage": "stage_1_apodized",
+  "title": "Apodization design: alpha(z) (Eq. 3) -> period + groove synthesis (analytic seed)",
+  "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Eq. (3) / Fig. 3",
+  "purpose": "Source-to-code rubric for the apodization recipe: turn a desired Gaussian output G(z) into a leakage profile alpha(z) (paper Eq. 3), then into grating geometry via (a) first-order phase matching for the period and (b) the sin^2 duty-cycle law for the groove widths (>=30 nm, 5 nm grid). The analytic seed is then simulated; its overlap with the fiber Gaussian (~75% in the paper, pre-optimization) is the starting point that the GA (stage 2) lifts to ~97%.",
+  "method": "Pure-analytic design (numpy/scipy: gc_specs.required_alpha / grooves_from_params) for the alpha(z), period and groove vectors; ONE 2-D tidy3d FDTD of the resulting 20-groove seed gives the as-radiated profile + the fiber overlap. Eq. 3 is exact only for long, weak gratings, so the seed is deliberately approximate.",
+  "inputs": {
+    "apodization": {
+      "equation_3": {"value": "2 alpha(z) = G^2(z) / (1 - int_0^z G^2)", "unit": "-", "source": "paper Eq. (3)"},
+      "duty_law": {"value": "alpha(f) = alpha_max sin^2(pi f); f(alpha)=arcsin(sqrt(alpha/alpha_max))/pi", "unit": "-", "source": "1st Fourier harmonic of the groove (~ ZhaoFan2020 Fig. 2c)"},
+      "phase_matching": {"value": "Lambda = lambda0 / (nbar - n_top sin theta), nbar = f*n_unetch + (1-f)*n_etch", "unit": "-", "source": "paper / ZhaoFan2020 Eq. 31"}
+    },
+    "constraints": {
+      "min_groove": {"value": 30, "unit": "nm", "source": "paper (smallest groove)"},
+      "quantization": {"value": 5, "unit": "nm", "source": "paper (GA step)"},
+      "n_grooves": {"value": 20, "unit": "-", "source": "paper (20 grooves + 19 spacings)"},
+      "etch_depth": {"value": 100, "unit": "nm", "source": "paper Fig. 6 optimum"},
+      "theta": {"value": 8, "unit": "deg", "source": "paper (fiber tilt in top oxide)"}
+    },
+    "kpi_definitions": {
+      "overlap_seed": "1D overlap M of the analytic-seed upward field with the tilted fiber Gaussian (paper Eq. 2; z-direction only)."
+    }
+  },
+  "sim_params": {
+    "builder": "apodized_seed",
+    "params": [0.609, 0.0, 0.40, 6.09, 5.2, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] for the A6 analytic seed (period from phase matching, no GA phase-front correction); alpha_max is the physical peak leakage (1/um). `--run` simulates it on the cloud."
+  }
+}
