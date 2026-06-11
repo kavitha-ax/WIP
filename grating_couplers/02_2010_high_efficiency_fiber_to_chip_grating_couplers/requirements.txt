@@ -1,0 +1,22 @@
+# Self-contained environment for the Vermeulen-2010 a-Si-overlay GC twin.
+# Pinned (==) to the versions this twin was built and validated against.
+# Replay / validation / notebook need only the first block; tidy3d is required
+# ONLY for `run_stage.py --run` and the figures/ + cross_validation/ generators
+# (cloud FDTD).
+#
+#   python3 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# Then create .env.secrets from .env.secrets.example (add your TIDY3D_API_KEY).
+
+# --- replay / validation / notebook ---
+numpy==2.2.0
+pandas==2.2.3
+matplotlib==3.10.1
+scipy==1.15.3
+marimo==0.23.6
+
+# --- only needed for `--run` (cloud FDTD) ---
+tidy3d==2.8.5
+xarray==2025.1.2

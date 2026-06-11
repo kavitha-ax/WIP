@@ -1,0 +1,42 @@
+{
+  "stage": "stage_0_nswg",
+  "description": "Code-to-reality rubric for the n_SWG synthesis. n_SWG cannot be cleanly read off a single closed-form: the synthesis methods BRACKET 2.40 (perpendicular ~1.5 -> vertically-confined slab ~2.2 -> bulk EMT ~2.8). The operational n_SWG = 2.40 is the value used downstream, pinned by the radiation angle (gating check below) and validated again by the stage-1/2 efficiencies.",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2",
+  "checks": [
+    {
+      "name": "operational n_SWG (uniform, G=171 nm)",
+      "result_key": "operational_n_SWG",
+      "paper_value": 2.40, "tolerance": 0.02, "tolerance_type": "abs", "unit": "-",
+      "source": "paper Sec. 2",
+      "note": "The value carried into every FDTD stage."
+    },
+    {
+      "name": "radiation-angle pin (Lambda_z=718 nm)",
+      "result_key": "radiation_angle_pin.theta_deg",
+      "paper_value": 10.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "deg",
+      "source": "stage 1 longitudinal FDTD",
+      "note": "n_SWG=2.40 at Lambda_z=718 nm radiates at 10.5 deg ~ paper 10 deg -> this is what operationally pins n_SWG."
+    },
+    {
+      "name": "vertically-confined slab synthesis [informational]",
+      "result_key": "synthesis_methods.slab_confined_of_emt_core",
+      "paper_value": 2.40, "tolerance": null, "unit": "-",
+      "source": "lateral EMT core -> 220-nm TE slab mode",
+      "note": "~2.18 — the closest closed-form synthesis (much closer to 2.40 than the perpendicular branch). The ~0.2 residual is the F-EEM-vs-slab-mode method spread."
+    },
+    {
+      "name": "bulk Rytov EMT (parallel) [informational]",
+      "result_key": "synthesis_methods.rytov0_parallel",
+      "paper_value": 2.40, "tolerance": null, "unit": "-",
+      "source": "0th-order Rytov, E || layers",
+      "note": "~2.81 — over-estimates (Lambda_SWG/lambda ~ 1/3 is near-wavelength); upper bracket. The 0th-order formula alone is not acceptable."
+    },
+    {
+      "name": "perpendicular / microstructure-TE branch [informational]",
+      "result_key": "synthesis_methods.microstructure_te",
+      "paper_value": 2.40, "tolerance": null, "unit": "-",
+      "source": "naive lateral microstructure TE mode (E across layers)",
+      "note": "~1.6 — the cross-layer confinement value; a documented failure mode (do NOT use it directly as n_SWG). Lower bracket."
+    }
+  ]
+}

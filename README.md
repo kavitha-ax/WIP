@@ -64,7 +64,7 @@ A typical PR code submission should then include:
 
 | Domain | Count |
 |--------|-------|
-| [Grating couplers (GC)](#grating-couplers) | 1 |
+| [Grating couplers (GC)](#grating-couplers) | 2 |
 | [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 0 |
 
 ## Grating couplers
@@ -74,6 +74,8 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
 | 1 | Compact efficient broadband grating coupler for SOI waveguides (Taillaert 2004) | @maosheng | complete — all checks pass except the documented plain-SOI D_up gap | [folder](grating_couplers/01_2004_taillaert/) · [notebook](grating_couplers/01_2004_taillaert/digital_twin.py) | Replay: instant (`validate.py`); full re-validation `validate.py --run` needs FlexCredits | Decoupled-2D method; stages 0–3 (uniform → apodization → plain SOI → 2-pair DBR)
+| 2 | High-efficiency fiber-to-chip grating couplers realized using an advanced CMOS-compatible SOI platform (Vermeulen 2010) | @frankschae | ✅ Complete — 3/3 gating checks | [folder](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/) · [notebook](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Uniform a-Si-overlay GC; single design + Fig. 4 (Λ×DC) sweep; etch-depth calibration explains the +67 nm λc offset |
+
 
 ## Mach-Zehnder modulators
 

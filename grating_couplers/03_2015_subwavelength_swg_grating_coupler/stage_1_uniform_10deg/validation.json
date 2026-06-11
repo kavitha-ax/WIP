@@ -1,0 +1,48 @@
+{
+  "stage": "stage_1_uniform_10deg",
+  "description": "Code-to-reality rubric: the twin outputs (results.json) compared to the paper's reported values for the uniform theta = 10 deg reference coupler. Tolerances follow the paper-annotation rubric (efficiency +/-0.5 dB; angle +/-2 deg; power fractions +/-5 percentage points).",
+  "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015), Sec. 2 / Fig. 2",
+  "checks": [
+    {
+      "name": "radiation angle theta",
+      "result_key": "theta_deg",
+      "paper_value": 10.0, "tolerance": 2.0, "tolerance_type": "abs", "unit": "deg",
+      "source": "paper Sec. 2 / Fig. 1",
+      "note": "Best-fit fiber tilt; phase matching n_c sin(theta) = n_eff - lambda/Lambda_z."
+    },
+    {
+      "name": "upward power P_up",
+      "result_key": "P_up", "transform": "pct",
+      "paper_value": 39.0, "tolerance": 5.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Fig. 2 / text",
+      "note": "Out-of-phase BOX-substrate interference at the fixed 3 um BOX limits P_up."
+    },
+    {
+      "name": "downward power P_down",
+      "result_key": "P_down", "transform": "pct",
+      "paper_value": 51.0, "tolerance": 5.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Fig. 2 / text"
+    },
+    {
+      "name": "fiber-mode overlap",
+      "result_key": "overlap", "transform": "pct",
+      "paper_value": 74.0, "tolerance": 5.0, "tolerance_type": "abs", "unit": "%",
+      "source": "paper Sec. 2",
+      "note": "Snyder-Love overlap with a tilted Gaussian, MFD = 10.4 um."
+    },
+    {
+      "name": "overall coupling efficiency eta",
+      "result_key": "eta_dB",
+      "paper_value": -5.3, "tolerance": 0.5, "tolerance_type": "abs", "unit": "dB",
+      "source": "paper Sec. 2 / Fig. 3(b)",
+      "note": "Headline accuracy metric. eta = P_up * overlap."
+    },
+    {
+      "name": "energy budget P_up+P_down+P_back",
+      "result_key": "P_sum",
+      "paper_value": 1.0, "tolerance": 0.05, "tolerance_type": "abs", "unit": "-",
+      "source": "physical constraint (lossless: no mirror)",
+      "note": "Lossless stage; the sum must close to ~1 (a few % FDTD tolerance)."
+    }
+  ]
+}
