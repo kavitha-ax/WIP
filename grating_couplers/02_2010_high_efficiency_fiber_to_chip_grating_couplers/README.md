@@ -41,7 +41,7 @@ a **tilted Gaussian fiber mode** (Snyder & Love), the fiber position optimized
 over the whole grating span, and
 
 $$
-\mathrm{CE}(\lambda) = \frac{\xi \cdot |\mathrm{overlap}|^2}{16\,P_{\mathrm{launch}}(\lambda)}
+\mathrm{CE}(\lambda) = \frac{\xi \cdot |\mathrm{overlap}|^2}{16 \cdot P_{\mathrm{launch}}(\lambda)}
 \qquad (\xi \approx 0.97\ \text{finite-width correction})
 $$
 
