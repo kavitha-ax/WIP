@@ -57,6 +57,7 @@ A typical PR code submission should then include:
 ## Annotators and their github handle
 
 - Frank Schaefer @frankschae
+- Maosheng Yang @maosheng
 - ...
 
 ## Digital twins tracker
@@ -72,8 +73,9 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
-| 2 | High-efficiency fiber-to-chip grating couplers realized using an advanced CMOS-compatible SOI platform (Vermeulen 2010) | @frankschae | ✅ Complete — 3/3 gating checks | [folder](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/) · [notebook](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Uniform a-Si-overlay GC; single design + Fig. 4 (Λ×DC) sweep; CE −1.17 dB / 3-dB BW 83 nm; etch-depth calibration explains the +67 nm λc offset |
-| 3 | Subwavelength index engineered surface grating coupler with sub-decibel efficiency for 220-nm SOI (Benedikovic 2015) | @frankschae | ✅ Complete — 20/20 gating checks | [folder](grating_couplers/03_2015_subwavelength_swg_grating_coupler/) · [notebook](grating_couplers/03_2015_subwavelength_swg_grating_coupler/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Decoupled-2D method; 5 stages (0–4) + Figs 2a/2b/3a/3b + blue-shift; tidy3d primary, fdtdx cross-check (±0.3 dB) |
+| 1 | Compact efficient broadband grating coupler for SOI waveguides (Taillaert 2004) | @maosheng | complete — all checks pass except the documented plain-SOI D_up gap | [folder](grating_couplers/01_2004_taillaert/) · [notebook](grating_couplers/01_2004_taillaert/digital_twin.py) | Replay: instant (`validate.py`); full re-validation `validate.py --run` needs FlexCredits | Decoupled-2D method; stages 0–3 (uniform → apodization → plain SOI → 2-pair DBR)
+| 2 | High-efficiency fiber-to-chip grating couplers realized using an advanced CMOS-compatible SOI platform (Vermeulen 2010) | @frankschae | ✅ Complete — 3/3 gating checks | [folder](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/) · [notebook](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Uniform a-Si-overlay GC; single design + Fig. 4 (Λ×DC) sweep; etch-depth calibration explains the +67 nm λc offset |
+
 
 ## Mach-Zehnder modulators
 

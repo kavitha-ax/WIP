@@ -1,0 +1,42 @@
+{
+  "stage": "stage_3_dbr",
+  "title": "SOI + 2-pair DBR coupler; etch-depth tolerance",
+  "reference": "Taillaert et al., Opt. Lett. 29(23), 2749 (2004), Fig. 4 (solid) / Fig. 5 / Fig. 6",
+  "purpose": "Source-to-code rubric for the flagship coupler: a two-pair Si/SiO2 quarter-wave distributed Bragg reflector below the BOX recovers the substrate leakage, lifting D_up to ~98% so eta = D_up * M * xi ~= 92%. Also the etch-depth tolerance (90/110 nm): the peak stays ~similar while the band shifts (paper Fig. 6).",
+  "method": "2-D tidy3d FDTD (paper axes) of the GA-optimized apodized design with a 2-pair quarter-wave DBR inserted below the 925 nm BOX (Si: lambda0/4n_Si, SiO2: lambda0/4n_box). Full spectrum 1.50-1.60 um; the 90/100/110 nm etch sweep re-simulates the same design at three etch depths. The Fig-5 E_x field comes from a 2-D field monitor.",
+  "inputs": {
+    "materials": {
+      "n_Si": {"value": 3.476, "unit": "-", "source": "standard c-Si"},
+      "n_top": {"value": 1.46, "unit": "-", "source": "paper (top oxide)"},
+      "n_box": {"value": 1.444, "unit": "-", "source": "paper (BOX)"}
+    },
+    "layer_stack": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper"},
+      "t_BOX": {"value": 925, "unit": "nm", "source": "paper (DBR spacer)"},
+      "etch_depth": {"value": 100, "unit": "nm", "source": "paper Fig. 6 optimum"},
+      "reflector": {"value": "2-pair Si/SiO2 quarter-wave DBR below the BOX", "unit": "-", "source": "paper"}
+    },
+    "grating_geometry": {
+      "n_grooves": {"value": 20, "unit": "-", "source": "paper"},
+      "min_groove": {"value": 30, "unit": "nm", "source": "paper (Fig. 5 smallest groove)"}
+    },
+    "source_and_operating_point": {
+      "lambda0": {"value": 1.55, "unit": "um", "source": "paper"},
+      "theta": {"value": 8, "unit": "deg", "source": "paper"},
+      "MFD": {"value": 10.4, "unit": "um", "source": "paper"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper (TM ~21 dB lower)"}
+    },
+    "kpi_definitions": {
+      "M": "overlap with the tilted fiber Gaussian (z only).",
+      "D_up": "P_up/(P_up+P_dn); ~98% with the DBR (~2% to substrate).",
+      "xi": "0.97 lateral 3D->2D correction.",
+      "eta_fiber": "D_up * M * xi (independent factors; paper 0.92 = 0.98 x 0.97 x M).",
+      "etch_tolerance": "peak fiber efficiency at etch depths 90 / 110 nm (paper Fig. 6)."
+    }
+  },
+  "sim_params": {
+    "builder": "dbr",
+    "params": [0.6101, 0.0757, 0.6425, 6.813, 5.355, 0.925, 0.100],
+    "note": "[period, chirp, alpha_max, z0, w0d, t_box, etch_depth] (GA winner); alpha_max is the physical peak leakage (1/um). `--run` re-simulates with the DBR over the full spectrum and sweeps etch = 90/100/110 nm."
+  }
+}

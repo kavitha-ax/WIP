@@ -1,0 +1,36 @@
+{
+  "stage": "stage_0_uniform",
+  "title": "Uniform grating: slab n_eff (3D->2D reduction) + Gaussian-overlap ceiling",
+  "reference": "Taillaert, Bienstman, Baets, Opt. Lett. 29(23), 2749 (2004), Sec. / Fig. 2",
+  "purpose": "Source-to-code rubric for the two pre-apodization claims: (1) the analytic 3-layer slab dispersion n_eff matches a vectorial mode solve of the 12 um strip (justifies the 3D->2D separation psi(x,y)=psi1(x)psi2(y)); (2) a UNIFORM grating radiates a one-sided exponential whose overlap with a Gaussian fiber mode is capped near 80% (z-direction only), motivating apodization.",
+  "method": "LOCAL only (no cloud). Analytic asymmetric-slab TE0 dispersion (scipy brentq) vs tidy3d's local vectorial ModeSolver for the 220 nm SOI slab and the 12 um strip. The 80% ceiling is a pure exp-vs-Gaussian overlap, maximized over the decay rate / waist / offset.",
+  "inputs": {
+    "materials": {
+      "n_Si": {"value": 3.476, "unit": "-", "source": "standard c-Si; paper's 2.8309 slab implies ~3.458 (see informational check)"},
+      "n_top": {"value": 1.46, "unit": "-", "source": "paper (index-matching top oxide; fiber sits here)"},
+      "n_box": {"value": 1.444, "unit": "-", "source": "paper (buried oxide)"}
+    },
+    "layer_stack": {
+      "t_Si": {"value": 220, "unit": "nm", "source": "paper (SOI device layer)"},
+      "t_BOX": {"value": 925, "unit": "nm", "source": "paper (optimized buried oxide)"},
+      "strip_width": {"value": 12, "unit": "um", "source": "paper Fig. 2 / Sec. (grating width)"}
+    },
+    "operating_point": {
+      "lambda0": {"value": 1.55, "unit": "um", "source": "paper (design wavelength)"},
+      "polarization": {"value": "TE", "unit": "-", "source": "paper"}
+    },
+    "equations": {
+      "slab_dispersion": "kappa*d = m*pi + arctan(gamma_top/kappa) + arctan(gamma_box/kappa); kappa=k0 sqrt(n_core^2-n_eff^2), gamma_i=k0 sqrt(n_eff^2-n_i^2). m=0 -> TE0.",
+      "uniform_ceiling": "Uniform grating radiates power P(z) ~ exp(-2 alpha z); the field overlap of that one-sided exponential with a Gaussian is bounded (~80%, z only)."
+    },
+    "kpi_definitions": {
+      "dneff_strip_slab": "|n_eff(12 um strip, vectorial) - n_eff(slab, analytic)|; small => 2D reduction holds.",
+      "uniform_overlap_max": "max over (alpha,w,z0) of the exp-vs-Gaussian field overlap (z-direction only)."
+    }
+  },
+  "sim_params": {
+    "builder": "modesolver",
+    "module": "gc_specs",
+    "note": "Local, no cloud. `run_stage.py --run` recomputes via codes/gc_specs.compute() (analytic + tidy3d ModeSolver slab/strip n_eff, tidy3d imported lazily; numpy exp-vs-Gaussian ceiling) and rewrites results."
+  }
+}
