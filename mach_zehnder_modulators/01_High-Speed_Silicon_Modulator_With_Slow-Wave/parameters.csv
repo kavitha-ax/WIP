@@ -1,0 +1,86 @@
+name,symbol,value,unit,source,range,citation_or_figure,tolerance,io,notes
+# === Device geometry (lengths, widths) ===
+device_length,L_dev,3.5,millimeter,explicit,3.5,abstract+§II-C+line34+line51,0.18,INPUT,Full TL length (3.5 mm) — distinct from L_active.
+active_length,L_active,3.0,millimeter,explicit,3.0,§III-A+line63,0.15,INPUT,Length loaded with p-n junction phase shifters (where Δn|V actually applies).
+device_width,W_dev,620,micrometer,explicit,620,§II-C+line51,31,INPUT,Overall device width.
+arm_length_imbalance,ΔL_arm,100,micrometer,explicit,100,§III-A+line62,5,INPUT,Intentional MZ arm imbalance → FSR = c/(n_g·ΔL_arm) ≈ 789 GHz ≈ 6.3 nm at 1550 nm.
+slab_thickness,t_slab,90,nanometer,explicit,90,§II-A+line41,4.5,INPUT,Strip-loaded ridge waveguide slab.
+ridge_height,h_ridge,220,nanometer,explicit,220,§II-A+line41,11,INPUT,Standard SOI ridge height.
+pn_core_width,w_pn,500,nanometer,implicit-from-figure,500,Fig 1(d) img-4,25,INPUT,Annotated p|n core width on cross-section.
+p_plus_offset,d_p+,120,nanometer,implicit-from-figure,120,Fig 1(d) img-4,6,INPUT,Center→edge of p+ region.
+n_plus_offset,d_n+,140,nanometer,implicit-from-figure,140,Fig 1(d) img-4,7,INPUT,Center→edge of n+ region.
+p_dplus_extent,w_p++,950,nanometer,implicit-from-figure,950,Fig 1(d) img-4,47,INPUT,Edge of p+→edge of p++.
+n_dplus_extent,w_n++,950,nanometer,implicit-from-figure,950,Fig 1(d) img-4,47,INPUT,Edge of n+→edge of n++ (symmetric with p++).
+oxide_thickness,t_ox,2.0,micrometer,implicit-from-figure,2.0,Fig 1(d) img-4,0.1,INPUT,Annotated SiO2 thickness above ridge.
+sub_resistivity,ρ_sub,750,ohm·centimeter,explicit,750,Fig 1(d) caption text on img-4,37.5,INPUT,High-resistivity Si substrate.
+# === Doping ===
+N_a,N_a,5e17,1/centimeter**3,explicit,5e17,§II-A+line41,2.5e16,INPUT,p doping in the p-region of the junction core.
+N_d,N_d,3e17,1/centimeter**3,explicit,3e17,§II-A+line41,1.5e16,INPUT,n doping in n-region.
+N_aplus,N_a+,2e18,1/centimeter**3,explicit,2e18,§II-A+line41,1e17,INPUT,Intermediate p+ doping.
+N_dplus,N_d+,2e18,1/centimeter**3,explicit,2e18,§II-A+line41,1e17,INPUT,Intermediate n+ doping (text gives one value for both p+/n+).
+N_adplus,N_a++,1e20,1/centimeter**3,solver-input,5e19—2e20,not stated,5e18,INPUT,Heavy p++ doping at metal contact — process default assumed.
+N_ddplus,N_d++,1e20,1/centimeter**3,solver-input,5e19—2e20,not stated,5e18,INPUT,Heavy n++ doping at metal contact — process default assumed.
+# === Transmission-line geometry — CPS reference ===
+CPS_g,g_CPS,50,micrometer,explicit,50,Fig 2 caption (line 28),2.5,INPUT,Ground trace width for CPS reference.
+CPS_s,s_CPS,50,micrometer,explicit,50,Fig 2 caption,2.5,INPUT,Signal trace width for CPS reference.
+CPS_d,d_CPS,5,micrometer,explicit,5,Fig 2 caption,0.25,INPUT,GS gap for CPS reference.
+# === Transmission-line geometry — slow-wave device ===
+SW_g,g_SW,30,micrometer,explicit,30,Fig 2 caption + §II-B,1.5,INPUT,Ground trace width.
+SW_s,s_SW,10,micrometer,explicit,10,Fig 2 caption + §II-B,0.5,INPUT,Signal trace width.
+SW_d,d_SW,6,micrometer,explicit,6,Fig 2 caption + §II-B,0.3,INPUT,GS gap.
+SW_w,w_SW,5,micrometer,explicit,5,Fig 2 caption + §II-B,0.25,INPUT,Lateral electrode width.
+SW_p,p_SW,14,micrometer,explicit,14,Fig 2 caption + §II-B,0.7,INPUT,Lateral electrode period.
+SW_D,D_SW,100,micrometer,explicit,100,Fig 2 caption + §II-B,5,INPUT,GS trace separation (after pull-apart).
+Gtie_periodicity,P_Gtie,300,micrometer,explicit,300,§II-C+line51,15,INPUT,G-tie spacing along the device.
+Gtie_count,N_Gtie,12,dimensionless,explicit,12,§II-C+line51,1,INPUT,Number of G-tie regions.
+N_sections,N_sec,11,dimensionless,explicit,11,§II-C+line58,1,INPUT,Number of equal TL sections in the periodic-phase-matching design.
+N_delayloops,N_del,10,dimensionless,explicit,10,§II-C+line58,1,INPUT,Number of optical delay loops (= N_sec - 1).
+# === Lumped-element values (paper-stated) ===
+C_pn_0V,C_pn,250,femtofarad/millimeter,explicit,250,§II-A+line41,12.5,INPUT,Per-length p-n junction capacitance at 0 V bias.
+R_pn,R_pn,0.7,ohm·centimeter,explicit,0.7,§II-A+line41,0.035,INPUT,p-n junction series resistance per unit length.
+R_pn_contact_extra,ΔR_pn,0.15,ohm·centimeter,explicit,0.1—0.2,§III-B+line79,0.05,INPUT,Extra R_pn from p++ metal-contact resistance (5–10 kΩ·µm² → 0.1–0.2 Ω·cm).
+# === Mode-derived inputs (solver-input or paper-stated) ===
+n_g_optical,n_g,3.8,dimensionless,explicit,3.6—4.0,§II-C+line58,0.19,INPUT,Optical group index of the loaded waveguide. Paper says "approximately 3.8".
+mode_overlap_factor,Γ,0.40,dimensionless,solver-input,0.20—0.60,not stated,0.05,INPUT,Optical-mode overlap with junction depletion volume — needed for Vπ; not in paper.
+waveguide_loss,α_wg,12,decibel/centimeter,implicit-from-text,8—16,IL decomp §III-A+line63 (3.6 dB / 3 mm),0.6,INPUT,Propagation loss in the active phase shifter.
+# === TL parameter spot points read from Fig. 2 (caveat: solver-inputs that we attempt closed-form for CPS) ===
+L_tl_CPS_lowf,L_tl^CPS,0.50,nanohenry/millimeter,implicit-from-figure,0.45—0.55,Fig 2(b) img-6 blue trace,0.025,INPUT,Used as a CPS reference value; closed-form Wheeler/CPS formula in reproduce.py should match this.
+L_tl_SW_lowf,L_tl^SW,1.25,nanohenry/millimeter,implicit-from-figure,1.15—1.35,Fig 2(b) img-6 red trace,0.063,INPUT,Solver-input — slow-wave inductance not reproducible by closed form.
+C_tl_CPS_lowf,C_tl^CPS,125,femtofarad/millimeter,implicit-from-figure,115—135,Fig 2(c) img-7 blue trace,6.3,INPUT,CPS reference.
+C_tl_SW_lowf,C_tl^SW,160,femtofarad/millimeter,implicit-from-figure,150—170,Fig 2(c) img-7 red trace,8,INPUT,Solver-input.
+R_tl_CPS_20GHz,R_tl^CPS@20GHz,6.4,ohm/millimeter,implicit-from-figure,5.7—7.1,Fig 2(a) img-5 blue trace,0.32,INPUT,Skin-effect dominated; closed-form available.
+R_tl_SW_20GHz,R_tl^SW@20GHz,9.7,ohm/millimeter,implicit-from-figure,9.0—10.3,Fig 2(a) img-5 red trace,0.49,INPUT,Solver-input.
+# === Headline OUTPUTS (paper claims under test) ===
+Z0_slowwave_loaded_lowf,Z_0,50,ohm,explicit,48—52,abstract+§I+§II-C,2.5,OUTPUT,Loaded-line characteristic impedance — the headline claim of the paper.
+EO_3dB_BW_0V,f_EO@0V,21.5,gigahertz,explicit,20.5—22.5,§III-B+line34+line76,1.1,OUTPUT,Measured EO 3-dB bandwidth at 0 V bias.
+EO_3dB_BW_neg1V,f_EO@-1V,27.0,gigahertz,explicit,26.0—28.0,abstract+§III-B+line34+line76,1.4,OUTPUT,Measured EO 3-dB bandwidth at -1 V bias.
+RF_6p4dB_BW_0V,f_RF@0V,21.0,gigahertz,explicit,20.0—22.0,§III-B+line77,1.1,OUTPUT,Measured RF 6.4-dB bandwidth at 0 V.
+RF_6p4dB_BW_neg1V,f_RF@-1V,26.0,gigahertz,explicit,25.0—27.0,§III-B+line77,1.3,OUTPUT,Measured RF 6.4-dB bandwidth at -1 V.
+Sim_RF_6p4dB_BW_0V,f_RF_sim@0V,24.0,gigahertz,explicit,23.0—25.0,§II-C+line51+§III-B+line79,1.2,OUTPUT,Paper-simulated RF 6.4-dB BW at 0 V — primary no-solver reproduction target.
+Vpi_smallsignal,V_π_ss,7.8,volt,explicit,7.4—8.2,abstract+§III-A+line68,0.4,OUTPUT,Small-signal Vπ averaged between -1 and 0 V.
+Vpi_DC_eacharm,V_π_DC,5.5,volt,explicit,5.2—5.8,§III-A+line34+line68 + Fig 5(b),0.28,OUTPUT,Voltage on each arm to achieve full π extinction (DC).
+n_eff_RF_sim_SW_loaded,n_RF_sim,6.5,dimensionless,explicit,6.3—6.7,§II-C+line58 + Fig 2(e),0.33,OUTPUT,Simulated RF effective index, slow-wave + pn loaded.
+n_eff_RF_meas_SW_loaded_0V_25GHz,n_RF_meas,6.1,dimensionless,explicit,5.9—6.3,§III-B+line79,0.31,OUTPUT,Measured RF index at 0 V near 25 GHz.
+RF_S11_in_3dBBW,S11_max,-18,decibel,explicit,—,§III-A+line34,1,OUTPUT,Upper bound on RF reflection within the 3-dB EO BW.
+IL_total,IL_tot,8.0,decibel,explicit,7.6—8.4,§III-A+line63,0.4,OUTPUT,Total on-chip insertion loss.
+IL_routing,IL_route,0.3,decibel,explicit,—,§III-A+line63,0.05,INPUT,IL component — routing waveguide.
+IL_Yjunctions,IL_Y,0.9,decibel,explicit,—,§III-A+line63,0.1,INPUT,IL component — two Y-junctions.
+IL_active,IL_act,3.6,decibel,explicit,—,§III-A+line63,0.2,INPUT,IL component — active phase shifter (12 dB/cm × 3 mm).
+IL_Gtie,IL_Gtie,3.2,decibel,explicit,—,§III-A+line63,0.2,INPUT,IL component — G-tie layout overlap.
+SlowWave_L_advantage,k_L,2.5,dimensionless,explicit,2.3—2.7,§II-B+line49,0.13,OUTPUT,Slow-wave gives ~2.5× the inductance per unit length vs CPS.
+SlowWave_C_excess,k_C,1.25,dimensionless,explicit,1.20—1.30,§II-B+line49 (25% more),0.063,OUTPUT,Slow-wave has ~25% more capacitance per unit length vs CPS.
+BW_PeriodMatch_to_Continuous,η_pm,0.98,dimensionless,explicit,0.96—1.00,§II-C+line58 ("within 2%"),0.02,OUTPUT,Discrete N=10-delay-loop bandwidth ≥ 98% of continuously-matched BW.
+ER_28Gbs,ER@28,12.4,decibel,explicit,11.8—13.0,Fig 9 caption + line 85,0.62,OUTPUT,Extinction ratio at 28 Gb/s — qualitative.
+ER_40Gbs,ER@40,10.0,decibel,explicit,9.5—10.5,Fig 9 caption + line 85,0.5,OUTPUT,Extinction ratio at 40 Gb/s — qualitative.
+OSNR_penalty_1p6Vpp,ΔOSNR,2.0,decibel,explicit,1.5—2.5,§III-C+line86,0.2,OUTPUT,OSNR penalty of 1.6 Vpp drive vs 4.8 Vpp / LiNbO3 (link-level — FAIL under no-solver scope).
+# === Wavelength / physical constants used in reproduce.py ===
+wavelength,λ_0,1550,nanometer,explicit,1530—1565,Fig 5 + §III-A,5,INPUT,Operating wavelength.
+permittivity_Si,ε_Si,11.7,dimensionless,from-reference,11.5—11.9,Si@300K standard,0.585,INPUT,Used for abrupt-junction depletion width.
+intrinsic_carrier,n_i,1.0e10,1/centimeter**3,from-reference,—,Si@300K standard,—,INPUT,Used for V_bi.
+# === Comparison values (out-of-device) ===
+LN_Vpi,V_π^LN,5.9,volt,explicit,—,§III-C+line82,0.3,INPUT,LiNbO3 reference modulator Vπ.
+LN_drive_Vpp,V_LN_pp,5.4,volt,explicit,—,§III-C+line82,0.27,INPUT,LiNbO3 drive amplitude in BER measurement.
+Si_drive_4p8Vpp,V_Si_pp,4.8,volt,explicit,—,§III-C+line82,0.24,INPUT,Si TWMZ high-drive amplitude in BER measurement.
+Si_drive_1p6Vpp,V_Si_pp_low,1.6,volt,explicit,—,abstract+§III-C+line82,0.08,INPUT,Si TWMZ low-drive amplitude for 40 Gb/s.
+Si_reverse_bias_4p8,V_bias_4p8,3.0,volt,explicit,—,§III-C+line82,0.15,INPUT,Reverse bias used with 4.8 Vpp drive.
+Si_reverse_bias_1p6,V_bias_1p6,1.5,volt,explicit,—,§III-C+line82,0.075,INPUT,Reverse bias used with 1.6 Vpp drive.
