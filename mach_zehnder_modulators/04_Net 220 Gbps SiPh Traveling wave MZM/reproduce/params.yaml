@@ -1,0 +1,376 @@
+# Step 4c — Parameter & variable table (single source of truth)
+# Paper: Alam et al., JLT 39(13), 2021. Scope: device-only (Sec II, Figs 1-3, Table I).
+#
+# Schema per entry:
+#   value:        scalar, or a list/range for solver inputs
+#   unit:         pint-compatible string
+#   role:         INPUT | OUTPUT | DERIVED
+#   source:       explicit | implicit-figure | implicit-text | from-reference | fitted-from-measurement
+#   citation:     paper location or reference
+#   tolerance:    relative tolerance for verification (Step 8), or null if not verified
+#   notes:        free-text caveats / conventions
+#
+# Tolerance convention (per Step 1): pass iff |x_pred - x_paper| / |x_paper| < tolerance.
+# Default tolerance = 0.05 (5%) per user spec. Tighter values only where paper precision warrants it.
+# Where digitization is the source, the effective floor is ~1-2% of axis range — see Step 2 notes.
+
+devices:
+  # Three modulators discussed in the paper. The S-variant of C-band is mentioned
+  # but Fig. 2 S21 is "not shown here"; we keep it in scope only for Table I.
+  O_S:
+    band: O
+    variant: S        # short phase shifter
+    description: "O-band, 1.5 mm phase shifter"
+  O_L:
+    band: O
+    variant: L        # long phase shifter
+    description: "O-band, 2.5 mm phase shifter"
+  C_L:
+    band: C
+    variant: L
+    description: "C-band, 2.5 mm phase shifter"
+
+# ============================================================================
+# Geometric and electrical inputs (explicit from paper)
+# ============================================================================
+
+geometry:
+  L_PS_S:
+    value: 1.5
+    unit: millimeter
+    role: INPUT
+    source: explicit
+    citation: "Table I; Fig. 1(c)"
+    tolerance: null
+    notes: "Phase-shifter length, short variant."
+  L_PS_L:
+    value: 2.5
+    unit: millimeter
+    role: INPUT
+    source: explicit
+    citation: "Table I; Fig. 1(c)"
+    tolerance: null
+    notes: "Phase-shifter length, long variant. L_RF = L_PS (single segment)."
+
+rf_termination:
+  Z_0:
+    value: 50.0
+    unit: ohm
+    role: INPUT
+    source: explicit
+    citation: "Sec II text + Fig. 1(a)"
+    tolerance: null
+    notes: "Source / probe / TW-electrode characteristic impedance."
+  Z_OCT:
+    value: 35.0
+    unit: ohm
+    role: INPUT
+    source: explicit
+    citation: "Sec II text + Fig. 1(a/c); ref [23]"
+    tolerance: null
+    notes: "On-chip termination. Intentionally mismatched to Z_0 to produce pre-emphasis peaking near 12 GHz."
+
+wavelengths:
+  lambda_O:
+    value: 1302.8
+    unit: nanometer
+    role: INPUT
+    source: explicit
+    citation: "Sec III paragraph 1"
+    tolerance: null
+    notes: "O-band CW source for transmission tests; same wavelength assumed for the Sec II DC measurements."
+  lambda_C:
+    value: 1550.0
+    unit: nanometer
+    role: INPUT
+    source: explicit
+    citation: "Sec III paragraph 1"
+    tolerance: null
+
+# ============================================================================
+# OUTPUTS to verify (Table I + figure-extracted scalars)
+# ============================================================================
+
+table_I:
+  # Bucketing: A=re-plot, B=re-derive-or-simulate, C=unmodeled.
+  # Table I scalars are all bucket B (re-derive from extracted curves).
+  Vpi_O_S:
+    value: 6.6
+    unit: volt
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: B
+    notes: "Differential SPP definition at -2 V reverse bias. Sec II §last-paragraph specifies Vπ extraction rule."
+  Vpi_O_L:
+    value: 5.4
+    unit: volt
+    role: OUTPUT
+    source: explicit
+    citation: "Table I; numerical example in Sec II paragraph after Fig. 3"
+    tolerance: 0.05
+    bucket: B
+    notes: "Extracted via Eq. 3 on digitized Fig. 3 (img-6). Sanity check: 5.59 V (3.5% err)."
+  Vpi_C_L:
+    value: 7.6
+    unit: volt
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: B
+    notes: "Extracted via Eq. 3 on digitized Fig. 3 (img-7). Sanity check: 7.48 V (1.6% err)."
+
+  BW_3dB_O_S:
+    value: 50.0
+    unit: gigahertz
+    role: OUTPUT
+    source: explicit
+    citation: "Table I (entry: '>50 GHz')"
+    tolerance: 0.05
+    bucket: C        # S-modulator S21 not shown — not extractable without re-measuring
+    notes: "Lower bound only ('>50'). S-modulator S21 figure not provided in paper."
+  BW_3dB_O_L:
+    value: 47.0
+    unit: gigahertz
+    role: OUTPUT
+    source: explicit
+    citation: "Table I; Sec II paragraph after Fig. 2"
+    tolerance: 0.05
+    bucket: B
+    notes: "Extracted via Eq. 8 (with -3 dB sustained-drop rule, normalized to 1.5 GHz) on digitized Fig. 2."
+  BW_3dB_C_L:
+    value: 46.0
+    unit: gigahertz
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: B
+
+  FOM_BW_over_Vpi_O_S:
+    value: 7.5
+    unit: gigahertz / volt
+    role: DERIVED
+    source: explicit
+    citation: "Table I (entry: '>7.5')"
+    tolerance: 0.05
+    bucket: C
+    notes: "Lower bound. Derived from BW_O_S / Vpi_O_S — but BW_O_S is itself a lower bound."
+  FOM_BW_over_Vpi_O_L:
+    value: 8.7
+    unit: gigahertz / volt
+    role: DERIVED
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: B
+    notes: "Independent check: 47/5.4 = 8.70. Matches paper's stated 8.7 ✓."
+  FOM_BW_over_Vpi_C_L:
+    value: 5.9
+    unit: gigahertz / volt
+    role: DERIVED
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: B
+    notes: "Independent check: 46/7.6 = 6.05. Off by 2.5% from stated 5.9 — within tolerance but worth a flag at Step 8 (potential paper rounding inconsistency)."
+
+  total_optical_loss_O_S:
+    value: 4.0
+    unit: decibel
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: C
+    notes: "Includes GC + waveguide + PN-doped propagation. Sec II text: 'high optical propagation loss is due to a layout error.' Not derivable from extracted curves; treat as paper-stated input."
+  total_optical_loss_O_L:
+    value: 5.4
+    unit: decibel
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: C
+  total_optical_loss_C_L:
+    value: 8.4
+    unit: decibel
+    role: OUTPUT
+    source: explicit
+    citation: "Table I"
+    tolerance: 0.05
+    bucket: C
+
+# ----------------------------------------------------------------------------
+# Implicit outputs (visible in figures, not in Table I)
+# ----------------------------------------------------------------------------
+
+implicit_outputs:
+  # Off-resonance reflection level (visual target from figure_validation_Alam2021.md)
+  S11_max_in_band_O_L:
+    value: -10.0
+    unit: decibel
+    role: OUTPUT
+    source: implicit-text
+    citation: "Sec II text: 'RF return loss (S11) is below 10 dB within the entire measurement spectrum'"
+    tolerance: 0.10    # tighter than 5% would be silly since paper itself uses '<10 dB' qualitatively
+    bucket: B
+    notes: "Constraint: max(S11(f)) < -10 dB for f ∈ [0, 50] GHz."
+  S11_max_in_band_C_L:
+    value: -10.0
+    unit: decibel
+    role: OUTPUT
+    source: implicit-text
+    citation: "Sec II text (same sentence)"
+    tolerance: 0.10
+    bucket: B
+
+  # S11 null (resonance dip) location — visual from img-4/img-5
+  S11_null_freq_O_L_minus3V:
+    value: 17.0
+    unit: gigahertz
+    role: OUTPUT
+    source: implicit-figure
+    citation: "figure_validation_Alam2021.md; img-5 visual"
+    tolerance: 0.10
+    bucket: B
+    notes: "Visual target; paper notes the deep dip qualitatively. Step 2b extracted nulls show bias-tagging needs Step 3 review."
+  S11_null_freq_C_L_minus3V:
+    value: 19.0
+    unit: gigahertz
+    role: OUTPUT
+    source: implicit-figure
+    citation: "figure_validation_Alam2021.md; img-4 visual"
+    tolerance: 0.10
+    bucket: B
+
+  # S21 low-frequency peaking (pre-emphasis from Z_0/Z_OCT mismatch)
+  S21_peak_freq:
+    value: 12.0
+    unit: gigahertz
+    role: OUTPUT
+    source: explicit
+    citation: "Sec II text: 'clear peaking at lower frequency (at around 12 GHz)'"
+    tolerance: 0.10
+    bucket: B
+    notes: "Both bands, both L variants. Caused by Z_0 != Z_OCT pre-emphasis."
+
+# ============================================================================
+# Inputs derived from data (fitted, not externally specified)
+# ============================================================================
+
+fitted_inputs:
+  # Per-unit-length RLGC of the loaded TW electrode. To be fitted in Step 7
+  # against the digitized S11. Reasonable starting ranges below.
+  R_pul:
+    value: [100, 1000, 10000]   # [min, init, max]
+    unit: ohm / meter
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Eq. 4; fit target = digitized S11 (img-4_C-band_S11.csv, img-5_O-band_S11.csv)"
+    tolerance: null
+    notes: "Series RF resistance per unit length (junction + electrode loss)."
+  L_pul:
+    value: [2.0e-7, 4.0e-7, 8.0e-7]  # H/m
+    unit: henry / meter
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Eq. 4"
+    tolerance: null
+    notes: "Typical CPW values are 300-500 nH/m for ~50 Ω lines."
+  G_pul:
+    value: [0.0, 0.001, 0.1]
+    unit: siemens / meter
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Eq. 4"
+    tolerance: null
+    notes: "Substrate conductance per unit length. Often small for SOI."
+  C_pul:
+    value: [1.0e-10, 2.0e-10, 5.0e-10]  # F/m
+    unit: farad / meter
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Eq. 4"
+    tolerance: null
+    notes: "Includes junction C(V)/length. Bias dependence makes this V-dependent in principle; for Step 7 first pass we fit a single C per bias curve."
+
+  # Optical group index of the modulator waveguide — needed for velocity mismatch.
+  # User decision: take the literature ballpark 3.9 for both bands; do not sweep.
+  n_g_optical_O:
+    value: 3.9
+    unit: dimensionless
+    role: INPUT
+    source: from-reference
+    citation: "Typical SOI rib mode n_g (e.g., Reed/Mashanovich; common SiPh MZM literature)"
+    tolerance: null
+    notes: "Used in Eq. 7 velocity-mismatch term: Δβ = β_m - n_g ω/c."
+  n_g_optical_C:
+    value: 3.9
+    unit: dimensionless
+    role: INPUT
+    source: from-reference
+    citation: "Same; SiPh group index changes weakly with wavelength across O/C bands."
+    tolerance: null
+
+  # Δn_eff(V_arm) — back-solved from measured Vπ via Eqs. 1 + 3 once digitized
+  # TF curves are processed. Not a paper-stated input.
+  delta_n_eff_O_L_at_pi_over_2:
+    value: null
+    unit: dimensionless
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Computed in Step 7 from Eq. 1 with Vπ = 5.4 V, L_PS = 2.5 mm, λ = 1302.8 nm"
+    tolerance: null
+    notes: "Expected ≈ λ / (2·L_PS) at half-Vπ swing → 2.6e-4 (back-of-envelope)."
+  delta_n_eff_C_L_at_pi_over_2:
+    value: null
+    unit: dimensionless
+    role: INPUT
+    source: fitted-from-measurement
+    citation: "Same, with Vπ = 7.6 V, L_PS = 2.5 mm, λ = 1550 nm"
+    tolerance: null
+
+# ============================================================================
+# Truly unmodeled (solver / TCAD / process inputs deferred to Step 9)
+# ============================================================================
+
+deferred_to_followup_unmodeled:
+  - parameter: "Waveguide width (O vs C band)"
+    why: "Sets the single-mode cutoff and mode-junction overlap. Paper doesn't give a number."
+    what_unlocks: "Predicting Δn_eff(V) and α(V) from device physics instead of fitting them."
+    needed_tool: "Mode solver / TCAD"
+
+  - parameter: "Doping concentrations (P++, P+, P, N, N+, N++)"
+    why: "Same as paper text: doping is the same in both bands but values are not stated."
+    what_unlocks: "TCAD prediction of C_j(V), R_j(V), depletion-width saturation."
+    needed_tool: "TCAD"
+
+  - parameter: "RLGC from electrode cross-section geometry (M1/M2 stack, vias)"
+    why: "Cross-section dimensions and metal-stack details are not provided."
+    what_unlocks: "Forward-prediction of S11 instead of fitting to it."
+    needed_tool: "2D quasi-static EM solver (e.g., Maxwell-Cap, ANSYS Q3D)"
+
+  - parameter: "Optical group index n_g (per band, per bias)"
+    why: "Paper gives no number; published SOI rib values used as a range."
+    what_unlocks: "Tighter velocity-mismatch term in Eq. 7."
+    needed_tool: "Mode solver"
+
+# ============================================================================
+# Conventions enforced by `verify.py`
+# ============================================================================
+
+conventions:
+  s21_normalization_freq:
+    value: 1.5
+    unit: gigahertz
+    role: INPUT
+    source: explicit
+    citation: "Fig. 2 caption"
+    notes: "S21 normalized to 0 dB at this frequency."
+  reverse_bias_sign: "negative-as-reverse"  # -3V in paper = 3V reverse bias
+  Vpi_definition: "differential-SPP"        # Eq. 3 above (factor of 2 vs single-ended)
+  TF_normalization: "max-at-minus3V"        # Fig. 3 y-axis = P_out / P_out,max(-3V)
+  s21_bw_criterion: "first-sustained-drop"  # Step 2 noted naive `last x ≥ -3dB` picks tail noise
