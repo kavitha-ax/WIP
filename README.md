@@ -64,7 +64,7 @@ A typical PR code submission should then include:
 
 | Domain | Count |
 |--------|-------|
-| [Grating couplers (GC)](#grating-couplers) | 2 |
+| [Grating couplers (GC)](#grating-couplers) | 3 |
 | [Mach-Zehnder modulators (MZM)](#mach-zehnder-modulators) | 0 |
 
 ## Grating couplers
@@ -73,8 +73,9 @@ Sub-folder: <https://drive.google.com/drive/folders/1bJWdnTcO7tdsfcDJH5kblDAApiS
 
 | # | Title | Owner | Status | Link Notebook/Rubric | Time Cost | Comments |
 |---|-------|-------|--------|----------------------|-----------|----------|
-| 1 | Compact efficient broadband grating coupler for SOI waveguides (Taillaert 2004) | @maosheng | complete — all checks pass except the documented plain-SOI D_up gap | [folder](grating_couplers/01_2004_taillaert/) · [notebook](grating_couplers/01_2004_taillaert/digital_twin.py) | Replay: instant (`validate.py`); full re-validation `validate.py --run` needs FlexCredits | Decoupled-2D method; stages 0–3 (uniform → apodization → plain SOI → 2-pair DBR)
+| 1 | Compact efficient broadband grating coupler for SOI waveguides (Taillaert 2004) | @maosheng | ✅ Complete — 14/14 gating checks | [folder](grating_couplers/01_2004_taillaert/) · [notebook](grating_couplers/01_2004_taillaert/digital_twin.py) | Replay: instant (`validate.py`); full re-validation `validate.py --run` needs FlexCredits | Decoupled-2D method; stages 0–3 (uniform → apodization → plain SOI → 2-pair DBR); earlier D_up gap traced to an index-matching-layer/PML defect and fixed
 | 2 | High-efficiency fiber-to-chip grating couplers realized using an advanced CMOS-compatible SOI platform (Vermeulen 2010) | @frankschae | ✅ Complete — 3/3 gating checks | [folder](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/) · [notebook](grating_couplers/02_2010_high_efficiency_fiber_to_chip_grating_couplers/digital_twin.py) | Replay: instant; re-run requires FlexCredits (2-D cloud FDTD) | Uniform a-Si-overlay GC; single design + Fig. 4 (Λ×DC) sweep; etch-depth calibration explains the +67 nm λc offset |
+| 3 | Subwavelength index engineered surface grating coupler with sub-decibel efficiency for 220-nm SOI waveguides (Benedikovic 2015) | @frankschae | ✅ Complete — 20/20 gating checks + independent fdtdx cross-validation | [folder](grating_couplers/03_2015_subwavelength_swg_grating_coupler/) · [notebook](grating_couplers/03_2015_subwavelength_swg_grating_coupler/digital_twin.py) | Replay: instant (`validate.py`); per-stage `run_stage.py --run` needs FlexCredits | Decoupled-2D method (SWG homogenized to n_SWG); stages 0–4 (n_SWG → uniform 10° → uniform 27° → apodized → backside Al mirror, −0.91 dB vs paper −0.67 dB); per-stage Δη ≤ 0.24 dB; fdtdx within ±0.35 dB of tidy3d on every stage |
 
 
 ## Mach-Zehnder modulators
