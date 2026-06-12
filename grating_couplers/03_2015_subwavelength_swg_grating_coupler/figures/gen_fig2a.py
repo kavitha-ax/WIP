@@ -58,7 +58,9 @@ def make_sim_map(period_um, t_box, n_swg=2.40, n_periods=25, min_steps=18):
                      medium=M.mat_si),
         td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, zbb), rmax=(INF, INF, 0.0)),
                      medium=M.mat_sio2),
-        td.Structure(geometry=td.Box.from_bounds(rmin=(-6.0, -INF, 0.0), rmax=(0.0, INF, Z_SI_TOP)),
+        # access waveguide crosses the -x boundary (extended through the PML;
+        # no interior Si/air facet)
+        td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, 0.0), rmax=(0.0, INF, Z_SI_TOP)),
                      medium=M.mat_si),
     ]
     for i in range(n_periods):

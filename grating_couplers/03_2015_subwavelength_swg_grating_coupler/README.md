@@ -121,38 +121,48 @@ needs the API key.
 ## Results (paper → twin)
 
 Overall fiber–chip coupling efficiency, all gating checks passing
-(**20/20** across the four stages):
+(**20/20** across stages 0–4: 18 in the four FDTD stages plus 2 in stage 0):
 
 | Stage | paper η | twin η | note |
 |---|---|---|---|
-| 1 · uniform 10° | −5.3 dB | −5.11 dB | out-of-phase BOX reflection |
-| 2 · uniform 27° | −2.6 dB | −2.44 dB | same n_SWG, reflection flipped in phase |
-| 3 · apodized (no mirror) | −1.92 dB | −2.03 dB | beam shaped to the fiber |
+| 1 · uniform 10° | −5.3 dB | −5.29 dB | out-of-phase BOX reflection |
+| 2 · uniform 27° | −2.6 dB | −2.47 dB | same n_SWG, reflection flipped in phase |
+| 3 · apodized (no mirror) | −1.92 dB | −2.04 dB | beam shaped to the fiber |
 | 4 · apodized + mirror | −0.67 dB | −0.91 dB | robust mirror; sub-decibel |
 
-Cross-validation (fdtdx): −4.82 / −2.61 / −2.04 / −0.93 dB — within ±0.3 dB of the
-tidy3d twin on every stage.
+(Re-baselined after the V&V remediation round — see
+`verification_audit/VERIFICATION_REPORT.md`; the largest change was stage 1,
+−5.11 → −5.29 dB, after removing a spurious waveguide end-facet and an
+overlap-window normalization bias.)
+
+Cross-validation (fdtdx, re-run with the remediated postprocessing):
+−5.06 / −2.82 / −2.12 / −0.98 dB — within ±0.35 dB of the tidy3d twin and
+±0.31 dB of the paper on every stage; the engines agree on the stage-1
+back-reflection to three figures (7.5 % vs 7.6 %).
 
 ## Known limitations (understood, not mysterious)
 
-Per-stage |Δη| (twin vs paper) is **0.19 / 0.16 / 0.11 / 0.24 dB** — all within the
+Per-stage |Δη| (twin vs paper) is **0.01 / 0.13 / 0.12 / 0.24 dB** — all within the
 ±0.5 dB tolerance. The residuals are accounted for:
 
 - **Homogenization limit.** Λ_SWG = 450 nm exceeds the back-reflection Bragg bound
   (= λ/(2 n_eff) ≈ 323 nm at n_eff = 2.40), so the real SWG is not deeply
-  subwavelength. The explicit-microstructure cross-check shows **~36 %**
+  subwavelength. The explicit-microstructure cross-check shows **~46 %**
   back-reflection that an isotropic scalar `n_SWG` cannot capture (the paper
-  reports ~6 % into the waveguide). The same limit makes the twin's Fig. 3(a)
-  surface max and the paper's chosen optimum indistinguishable to 0.11 dB.
+  reports ~6 % into the waveguide; the pre-remediation run read ~36 % because
+  the end-facet artifact masked part of it). The same limit makes the twin's
+  Fig. 3(a) surface max and the paper's chosen optimum indistinguishable to
+  ~0.1 dB.
 - **n_SWG synthesis spread.** No single closed-form recipe lands exactly on 2.40:
   the methods bracket it (perpendicular ~1.5 → vertically-confined slab ~2.18 →
   bulk EMT ~2.81). The operational 2.40 is pinned by the radiation angle
-  (10.5° vs 10°) and reproduces the efficiency (−5.11 vs −5.3 dB) — an
+  (10.7° vs 10°) and reproduces the efficiency (−5.29 vs −5.3 dB) — an
   effective-index-method vs FDTD spread, consistent with the per-stage Δη. Using
   the perpendicular ~1.6 directly (a naive "TE" mode solve) is a documented
   failure mode.
 - **Mirror idealization.** The nominal 10-nm Al film is only ~1.2 power skin
-  depths thick (δ ≈ 8 nm) and absorbs 7.6 % (−1.27 dB); the fabricated device
-  measured −0.69 dB, so it behaved as a robust near-lossless mirror — the robust
-  ~50-nm result (−0.91 dB) is the defensible twin value (the literal-10 nm is
-  shown but not gated).
+  depths thick (δ ≈ 8 nm) and loses ~7.6 % (≈5 % absorbed + ≈2 % leaked /
+  residual transmission; −1.29 dB); the fabricated device measured −0.69 dB, so
+  it behaved as a robust near-lossless mirror — the robust ~50-nm result
+  (−0.91 dB) is the defensible twin value (the literal-10 nm is shown but not
+  gated).

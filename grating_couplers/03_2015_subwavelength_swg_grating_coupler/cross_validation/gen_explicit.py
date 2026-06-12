@@ -54,7 +54,9 @@ def make_sim_explicit(period_um, G, dc_z=S.DC_Z, n_periods=25):
                      medium=M.mat_si),
         td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_BOX_BOT), rmax=(INF, INF, Z_SI_BOT)),
                      medium=M.mat_sio2),
-        td.Structure(geometry=td.Box.from_bounds(rmin=(-6.0, -INF, Z_SI_BOT), rmax=(0.0, INF, Z_SI_TOP)),
+        # access waveguide crosses the -x boundary (extended through the PML;
+        # no interior Si/air facet)
+        td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_SI_BOT), rmax=(0.0, INF, Z_SI_TOP)),
                      medium=M.mat_si),
     ]
     for i in range(n_periods):

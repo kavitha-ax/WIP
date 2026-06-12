@@ -68,7 +68,7 @@ LAMBDA_SWG = 0.450  # SWG sub-pitch along y, um (paper Sec. 2 + Fig. 1)
 # fraction G/Lambda_SWG (paper text). But the LONGITUDINAL DC_z is the
 # conventional Si-tooth (fill) fraction -- settled by FDTD: only DC_z = Si-tooth
 # = 0.55 reproduces the paper's 10deg radiation angle at Lambda_z=718 nm (stage 1
-# gives 10.5deg). Therefore:
+# gives 10.7deg). Therefore:
 #     Si-tooth length = DC_z * Lambda_z ;  SWG-trench length = (1 - DC_z) * Lambda_z.
 DC_Z = 0.55         # Si-tooth (longitudinal fill) fraction (paper Sec. 2; FDTD-validated)
 

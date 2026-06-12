@@ -6,28 +6,92 @@
   "method": "Decoupled 2-D longitudinal FDTD. The SWG trench is homogenized to a scalar index n_SWG (synthesized in stage 0); the coupler is a 1-D grating along the propagation axis, [SWG trench (n_SWG) | Si tooth] (trench first), solved in 2-D (x = propagation, z = vertical, size_y = 0).",
   "inputs": {
     "materials": {
-      "n_Si": {"value": 3.476, "unit": "-", "source": "paper Sec. 2"},
-      "n_SiO2": {"value": 1.444, "unit": "-", "source": "paper Sec. 2 (buried oxide)"},
-      "n_air": {"value": 1.0, "unit": "-", "source": "paper Sec. 2 (superstrate / cladding)"}
+      "n_Si": {
+        "value": 3.476,
+        "unit": "-",
+        "source": "paper Sec. 2"
+      },
+      "n_SiO2": {
+        "value": 1.444,
+        "unit": "-",
+        "source": "paper Sec. 2 (buried oxide)"
+      },
+      "n_air": {
+        "value": 1.0,
+        "unit": "-",
+        "source": "paper Sec. 2 (superstrate / cladding)"
+      }
     },
     "layer_stack": {
-      "t_Si": {"value": 220, "unit": "nm", "source": "paper Sec. 2 (device layer)"},
-      "t_BOX": {"value": 3.0, "unit": "um", "source": "paper Sec. 2 (fixed foundry stack)"},
-      "substrate": {"value": "semi-infinite c-Si (no mirror)", "unit": "-", "source": "paper Sec. 2"}
+      "t_Si": {
+        "value": 220,
+        "unit": "nm",
+        "source": "paper Sec. 2 (device layer)"
+      },
+      "t_BOX": {
+        "value": 3.0,
+        "unit": "um",
+        "source": "paper Sec. 2 (fixed foundry stack)"
+      },
+      "substrate": {
+        "value": "semi-infinite c-Si (no mirror)",
+        "unit": "-",
+        "source": "paper Sec. 2"
+      }
     },
     "grating_geometry": {
-      "Lambda_z": {"value": 718, "unit": "nm", "source": "paper Sec. 2 (sets theta = 10 deg)"},
-      "n_periods": {"value": 25, "unit": "-", "source": "paper Sec. 2"},
-      "DC_z": {"value": 0.55, "unit": "-", "source": "Si-tooth (longitudinal fill) fraction; FDTD-validated — this convention reproduces the paper's 10 deg radiation angle at Lambda_z=718 nm (stage 1: theta=10.5 deg)"},
-      "Lambda_SWG": {"value": 450, "unit": "nm", "source": "paper Sec. 2 (lateral sub-pitch, constant)"},
-      "G": {"value": 171, "unit": "nm", "source": "paper Sec. 2 (uniform air-hole width)"},
-      "n_SWG": {"value": 2.40, "unit": "-", "source": "paper Sec. 2 / stage 0 (homogenized trench index)"}
+      "Lambda_z": {
+        "value": 718,
+        "unit": "nm",
+        "source": "paper Sec. 2 (sets theta = 10 deg)"
+      },
+      "n_periods": {
+        "value": 25,
+        "unit": "-",
+        "source": "paper Sec. 2"
+      },
+      "DC_z": {
+        "value": 0.55,
+        "unit": "-",
+        "source": "Si-tooth (longitudinal fill) fraction; FDTD-validated \u2014 this convention reproduces the paper's 10 deg radiation angle at Lambda_z=718 nm (stage 1: theta=10.7 deg)"
+      },
+      "Lambda_SWG": {
+        "value": 450,
+        "unit": "nm",
+        "source": "paper Sec. 2 (lateral sub-pitch, constant)"
+      },
+      "G": {
+        "value": 171,
+        "unit": "nm",
+        "source": "paper Sec. 2 (uniform air-hole width)"
+      },
+      "n_SWG": {
+        "value": 2.4,
+        "unit": "-",
+        "source": "paper Sec. 2 / stage 0 (homogenized trench index)"
+      }
     },
     "source_and_operating_point": {
-      "lambda0": {"value": 1550, "unit": "nm", "source": "paper Sec. 2 (design wavelength)"},
-      "polarization": {"value": "TE", "unit": "-", "source": "paper Sec. 2"},
-      "MFD": {"value": 10.4, "unit": "um", "source": "paper Sec. 2 (fiber mode-field diameter at 1550 nm)"},
-      "excitation": {"value": "fundamental access-waveguide TE0 slab mode, +x", "unit": "-", "source": "model setup"}
+      "lambda0": {
+        "value": 1550,
+        "unit": "nm",
+        "source": "paper Sec. 2 (design wavelength)"
+      },
+      "polarization": {
+        "value": "TE",
+        "unit": "-",
+        "source": "paper Sec. 2"
+      },
+      "MFD": {
+        "value": 10.4,
+        "unit": "um",
+        "source": "paper Sec. 2 (fiber mode-field diameter at 1550 nm)"
+      },
+      "excitation": {
+        "value": "fundamental access-waveguide TE0 slab mode, +x",
+        "unit": "-",
+        "source": "model setup"
+      }
     },
     "kpi_definitions": {
       "power_normalization": "All powers referenced to total injected P_inj = flux_in (net forward before grating) + |flux_back|; cancels source-normalization drift, closes the energy budget to ~1.",
@@ -39,7 +103,7 @@
   "sim_params": {
     "builder": "uniform",
     "period_um": 0.718,
-    "n_swg": 2.40,
+    "n_swg": 2.4,
     "dc_z": 0.55,
     "n_periods": 25,
     "add_mirror": false,

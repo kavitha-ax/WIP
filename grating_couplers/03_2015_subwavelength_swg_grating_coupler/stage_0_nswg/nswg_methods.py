@@ -20,7 +20,7 @@ Definitions (lateral SWG: Si pillars / air gaps alternating along the SWG axis;
     (~1.5-1.6), which is why a naive "TE" microstructure solve UNDER-predicts.
 
 The OPERATIONAL n_SWG = 2.40 is the value used downstream; it is pinned by the
-radiation angle (stage 1: Lambda_z = 718 nm -> theta = 10.5 deg ~ 10 deg; stage 2:
+radiation angle (stage 1: Lambda_z = 718 nm -> theta = 10.7 deg ~ 10 deg; stage 2:
 810 nm -> 27 deg) and bracketed by the synthesis methods. No single closed-form
 recipe lands exactly on 2.40 (the paper underspecifies it) -- documented honestly.
 
@@ -47,8 +47,27 @@ INF = 1000.0
 
 # Operational value used by every downstream FDTD stage (paper Sec. 2).
 OPERATIONAL_N_SWG = S.N_SWG_UNIFORM  # 2.40
-# Radiation-angle pin (from the stage-1/2 longitudinal FDTD; reproduced there).
-ANGLE_PIN = {"Lambda_z_nm": 718, "theta_deg": 10.5, "paper_theta_deg": 10}
+
+
+def _stage1_angle_pin() -> dict:
+    """Radiation-angle pin derived from the committed stage-1 FDTD results
+    (single source of truth -- a hard-coded copy would silently go stale if
+    stage 1 were re-run). Falls back to 10.5 deg if the stage-1 cache is
+    unavailable."""
+    import json
+    from pathlib import Path
+
+    pin = {"Lambda_z_nm": 718, "theta_deg": 10.5, "paper_theta_deg": 10}
+    p = Path(__file__).resolve().parents[1] / "stage_1_uniform_10deg" / "results.json"
+    try:
+        pin["theta_deg"] = float(json.loads(p.read_text())["theta_deg"])
+    except Exception:
+        pass
+    return pin
+
+
+# Radiation-angle pin (from the stage-1 longitudinal FDTD; gated again there).
+ANGLE_PIN = _stage1_angle_pin()
 
 
 def _fill(G):
@@ -156,7 +175,7 @@ def compute(verbose: bool = True) -> dict:
                  "220-nm slab of that core pulls it down toward ~2.2, and the "
                  "perpendicular branch / naive microstructure-TE solve gives ~1.5-1.6. "
                  "2.40 is bracketed by these and pinned operationally by the radiation "
-                 "angle (stage 1: Lambda_z=718 nm -> 10.5 deg). The perpendicular ~1.6 "
+                 "angle (stage 1: Lambda_z=718 nm -> 10.7 deg). The perpendicular ~1.6 "
                  "is the cross-layer confinement value and must NOT be used directly."),
     }
     if verbose:

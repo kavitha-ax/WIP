@@ -7,7 +7,7 @@
     "rytov2_parallel": 2.848,
     "rytov2_perpendicular": 1.8944,
     "slab_confined_of_emt_core": 2.1791,
-    "microstructure_te": 1.5976
+    "microstructure_te": 1.6515
   },
   "method_bracket": [
     1.523,
@@ -28,8 +28,8 @@
   },
   "radiation_angle_pin": {
     "Lambda_z_nm": 718,
-    "theta_deg": 10.5,
+    "theta_deg": 10.7,
     "paper_theta_deg": 10
   },
-  "note": "No single closed-form synthesis lands exactly on 2.40: the bulk Rytov EMT (parallel) over-estimates (~2.81), the vertically-confined 220-nm slab of that core pulls it down toward ~2.2, and the perpendicular branch / naive microstructure-TE solve gives ~1.5-1.6. 2.40 is bracketed by these and pinned operationally by the radiation angle (stage 1: Lambda_z=718 nm -> 10.5 deg). The perpendicular ~1.6 is the cross-layer confinement value and must NOT be used directly."
+  "note": "No single closed-form synthesis lands exactly on 2.40: the bulk Rytov EMT (parallel) over-estimates (~2.81), the vertically-confined 220-nm slab of that core pulls it down toward ~2.2, and the perpendicular branch / naive microstructure-TE solve gives ~1.5-1.6. 2.40 is bracketed by these and pinned operationally by the radiation angle (stage 1: Lambda_z=718 nm -> 10.7 deg). The perpendicular ~1.6 is the cross-layer confinement value and must NOT be used directly."
 }

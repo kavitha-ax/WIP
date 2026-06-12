@@ -54,6 +54,9 @@ mat_si = td.Medium(permittivity=N_SI**2)
 mat_sio2 = td.Medium(permittivity=N_SIO2**2)
 INF = 1000.0
 Z0 = 376.730313668  # free-space impedance (Ohm)
+# numpy >= 2.0 renamed trapz -> trapezoid (the pinned numpy==2.2.0 has only the
+# new name; numpy 1.x only the old one). Resolve once here.
+_trapz = getattr(np, "trapezoid", None) or np.trapz
 
 
 # ============================================================================
@@ -69,8 +72,12 @@ def make_sim_uniform(period_um, n_swg, dc_z=S.DC_Z, n_periods=25, add_mirror=Fal
     l_grating = n_periods * period_um
 
     wg_extent = 4.0
+    # The waveguide must cross the -x domain boundary so tidy3d extends it
+    # through the PML (PML sits OUTSIDE Simulation.size); a waveguide ending
+    # inside the domain would leave a Si/air facet (~22% modal reflectance)
+    # in the back-reflection path.
     access_wg = td.Structure(
-        geometry=td.Box.from_bounds(rmin=(-wg_extent - 2.0, -INF, Z_SI_BOT),
+        geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_SI_BOT),
                                     rmax=(0.0, INF, Z_SI_TOP)), medium=mat_si)
     grating = []
     for i in range(n_periods):
@@ -95,9 +102,11 @@ def make_sim_uniform(period_um, n_swg, dc_z=S.DC_Z, n_periods=25, add_mirror=Fal
         from tidy3d import material_library
         mat_al = material_library["Al"]["RakicLorentzDrude1998"]
         t_al = S.T_AL
+        # Dispersive Al must NOT extend into the x-PML (it diverges there);
+        # clamp it to the domain interior, same convention as make_sim_apodized.
         al_mirror = td.Structure(
-            geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_BOX_BOT - t_al),
-                                        rmax=(INF, INF, Z_BOX_BOT)), medium=mat_al)
+            geometry=td.Box.from_bounds(rmin=(-wg_extent - 2.0, -INF, Z_BOX_BOT - t_al),
+                                        rmax=(l_grating + 2.0, INF, Z_BOX_BOT)), medium=mat_al)
         sub_air = td.Structure(
             geometry=td.Box.from_bounds(rmin=(-INF, -INF, -INF),
                                         rmax=(INF, INF, Z_BOX_BOT - t_al)),
@@ -123,10 +132,16 @@ def make_sim_uniform(period_um, n_swg, dc_z=S.DC_Z, n_periods=25, add_mirror=Fal
                                freqs=FREQS.tolist(), name="flux_back")
     flux_in = td.FluxMonitor(center=(-1.0, 0, H_SI / 2), size=(0, td.inf, 3.0),
                              freqs=FREQS.tolist(), name="flux_in")
+    # Residual power transmitted past the grating end (closes the energy
+    # budget: P_up+P_down+P_back+P_thru ~ 1 for the lossless stages). Vertical
+    # plane spanning between the up/down monitor planes.
+    flux_thru = td.FluxMonitor(center=(l_grating + 1.5, 0, 0.5 * (z_above + z_below)),
+                               size=(0, td.inf, z_above - z_below),
+                               freqs=FREQS.tolist(), name="flux_thru")
     nf = list(nf_freqs) if nf_freqs is not None else [FREQ0]
     nearfield = td.FieldMonitor(center=(gcx, 0, z_above), size=(xspan, td.inf, 0),
                                 freqs=nf, fields=("Ey", "Hx"), name="nearfield_above")
-    monitors = [flux_up, flux_down, flux_back, flux_in, nearfield]
+    monitors = [flux_up, flux_down, flux_back, flux_in, flux_thru, nearfield]
 
     pml = 0.8
     sx0, sx1 = -wg_extent - 2.0 - pml, l_grating + 2.0 + pml
@@ -176,8 +191,10 @@ def make_sim_apodized(period_lengths, nswg_trench, dc_z=S.DC_Z, add_mirror=False
                                 medium=td.Medium(permittivity=1.0))]
         else:
             mat_al = td.material_library["Al"]["RakicLorentzDrude1998"]
-            # Al film finite in x (covers the whole non-PML region but does NOT
-            # enter the x-PML; dispersive media inside PML diverge).
+            # Al film finite in x: dispersive media diverge inside the x-PML
+            # (which sits OUTSIDE the domain bounds), so the film stops 0.8 um
+            # short of each domain edge. The remaining air-backed BOX strips
+            # are far from the beam footprint.
             al_x0, al_x1 = -8.0, l_grating + 2.0
             sub = [td.Structure(geometry=td.Box.from_bounds(rmin=(al_x0, -INF, Z_BOX_BOT - t_al),
                                                             rmax=(al_x1, INF, Z_BOX_BOT)), medium=mat_al),
@@ -189,7 +206,9 @@ def make_sim_apodized(period_lengths, nswg_trench, dc_z=S.DC_Z, add_mirror=False
                                                         rmax=(INF, INF, Z_BOX_BOT)), medium=mat_si)]
     box = td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_BOX_BOT), rmax=(INF, INF, Z_SI_BOT)),
                        medium=mat_sio2)
-    access = td.Structure(geometry=td.Box.from_bounds(rmin=(-8.0, -INF, Z_SI_BOT), rmax=(0.0, INF, Z_SI_TOP)),
+    # Access waveguide crosses the -x boundary -> extended through the PML; no
+    # interior Si/air facet (see make_sim_uniform).
+    access = td.Structure(geometry=td.Box.from_bounds(rmin=(-INF, -INF, Z_SI_BOT), rmax=(0.0, INF, Z_SI_TOP)),
                           medium=mat_si)
 
     grating = []
@@ -218,6 +237,9 @@ def make_sim_apodized(period_lengths, nswg_trench, dc_z=S.DC_Z, add_mirror=False
         td.FluxMonitor(center=(gcx, 0, z_below), size=(xspan, td.inf, 0), freqs=FREQS.tolist(), name="flux_down"),
         td.FluxMonitor(center=(x_src - 2.0, 0, S.T_SI / 2), size=(0, td.inf, 3.0), freqs=FREQS.tolist(), name="flux_back"),
         td.FluxMonitor(center=(-1.0, 0, S.T_SI / 2), size=(0, td.inf, 3.0), freqs=FREQS.tolist(), name="flux_in"),
+        # Residual transmission past the grating end (energy bookkeeping, F7).
+        td.FluxMonitor(center=(l_grating + 1.5, 0, 0.5 * (z_above + z_below)),
+                       size=(0, td.inf, z_above - z_below), freqs=FREQS.tolist(), name="flux_thru"),
         td.FieldMonitor(center=(gcx, 0, z_above), size=(xspan, td.inf, 0),
                         freqs=(list(nf_freqs) if nf_freqs is not None else [FREQ0]),
                         fields=("Ey", "Hx"), name="nearfield_above"),
@@ -227,20 +249,30 @@ def make_sim_apodized(period_lengths, nswg_trench, dc_z=S.DC_Z, add_mirror=False
     sz0, sz1 = Z_BOX_BOT - 1.0 - pml, Z_SI_TOP + 2.0 + pml
     overrides = [td.MeshOverrideStructure(
         geometry=td.Box(center=(gcx, 0, S.T_SI / 2), size=(l_grating + 2.0, td.inf, S.T_SI + 0.4)),
-        dl=[0.020, None, 0.015])]
+        dl=[None, None, 0.015])]
     courant = 0.99
     if add_mirror:
         overrides.append(td.MeshOverrideStructure(
             geometry=td.Box(center=(gcx, 0, Z_BOX_BOT - t_al / 2),
                             size=(l_grating + 2.0, td.inf, 0.12)),
-            dl=[0.020, None, al_dl]))
+            dl=[None, None, al_dl]))
         courant = 0.5
+    # Deterministic, mirror-independent x-mesh. With a fully auto x-grid the
+    # Al film reshapes the mesh: the identical grating resolves at ~14.9 nm
+    # without the mirror (stage 3) but 20 nm with it (stage 4), plus a wasteful
+    # ~3.4-nm x-band over the access waveguide (~2x cell count). A uniform
+    # 15-nm x-grid (= the no-mirror auto resolution) keeps stages 3 and 4
+    # strictly comparable; z stays auto + overrides (device layer / Al).
+    grid_spec = td.GridSpec(
+        grid_x=td.UniformGrid(dl=0.015),
+        grid_y=td.AutoGrid(min_steps_per_wvl=min_steps),
+        grid_z=td.AutoGrid(min_steps_per_wvl=min_steps),
+        wavelength=WL_CENTER, override_structures=overrides)
     return td.Simulation(
         center=(0.5 * (sx0 + sx1), 0, 0.5 * (sz0 + sz1)), size=(sx1 - sx0, 0, sz1 - sz0),
         structures=structures, sources=[src], monitors=mons, run_time=1.5e-11, courant=courant,
         boundary_spec=td.BoundarySpec(x=td.Boundary.pml(), y=td.Boundary.periodic(), z=td.Boundary.pml()),
-        grid_spec=td.GridSpec.auto(wavelength=WL_CENTER, min_steps_per_wvl=min_steps,
-                                   override_structures=overrides))
+        grid_spec=grid_spec)
 
 
 # ============================================================================
@@ -253,20 +285,27 @@ def overlap_at(x, Ey, Hx, theta_deg, xc, wl, mfd=S.MFD, n_clad=1.0):
     k0 = 2 * np.pi / wl
     tr = np.radians(theta_deg)
     ct, st = np.cos(tr), np.sin(tr)
-    P_sim = 0.5 * np.real(np.trapz(-Ey * np.conj(Hx), x))
+    P_sim = 0.5 * np.real(_trapz(-Ey * np.conj(Hx), x))
     Ey_n, Hx_n = Ey / np.sqrt(P_sim), Hx / np.sqrt(P_sim)
     Ef = np.exp(-((x - xc) * ct / (mfd / 2.0)) ** 2) * np.exp(1j * k0 * st * (x - xc))
     Hf = -(ct / Z0) * n_clad * Ef
-    P_f = 0.5 * np.real(np.trapz(-Ef * np.conj(Hf), x))
+    # Fiber-mode power on the INFINITE line, in closed form:
+    # 0.5*Re∫(-Ef Hf*)dx = 0.5*(ct n/Z0)*(w0/ct)*sqrt(pi/2), w0 = mfd/2 — the
+    # tilt factors cancel. (A numeric normalisation on the truncated monitor
+    # window would inflate the overlap whenever the Gaussian tail leaves the
+    # window.)
+    P_f = 0.5 * n_clad * (mfd / 2.0) * np.sqrt(np.pi / 2.0) / Z0
     Ef_n, Hf_n = Ef / np.sqrt(P_f), Hf / np.sqrt(P_f)
-    num = np.trapz(Ey_n * np.conj(Hf_n) + np.conj(Ef_n) * Hx_n, x)
+    num = _trapz(Ey_n * np.conj(Hf_n) + np.conj(Ef_n) * Hx_n, x)
     return float((1.0 / 16.0) * np.abs(num) ** 2)
 
 
 def fiber_overlap(x, Ey, Hx, mfd=S.MFD, wl=WL_CENTER, theta_grid=None, xc_grid=None):
     """Maximise :func:`overlap_at` over fiber tilt theta and offset xc at
     wavelength ``wl``. Returns (eta_shape, theta_deg, xc); optimal theta ==
-    radiation angle."""
+    radiation angle. Coarse grid search (0.5 deg / ~0.3 um) followed by two
+    local refinement rounds so the reported angle is not quantised to the
+    coarse grid (final resolution ~0.02 deg / ~0.01 um)."""
     if theta_grid is None:
         theta_grid = np.arange(-30.0, 45.1, 0.5)
     if xc_grid is None:
@@ -277,12 +316,26 @@ def fiber_overlap(x, Ey, Hx, mfd=S.MFD, wl=WL_CENTER, theta_grid=None, xc_grid=N
             eta = overlap_at(x, Ey, Hx, th, xc, wl, mfd)
             if eta > best[0]:
                 best = (eta, float(th), float(xc))
+    dth = float(theta_grid[1] - theta_grid[0]) if len(theta_grid) > 1 else 0.5
+    dxc = float(xc_grid[1] - xc_grid[0]) if len(xc_grid) > 1 else 0.3
+    for _ in range(2):
+        dth /= 5.0
+        dxc /= 5.0
+        th0, xc0 = best[1], best[2]
+        for th in np.linspace(th0 - 5 * dth, th0 + 5 * dth, 11):
+            for xc in np.linspace(xc0 - 5 * dxc, xc0 + 5 * dxc, 11):
+                eta = overlap_at(x, Ey, Hx, float(th), float(xc), wl, mfd)
+                if eta > best[0]:
+                    best = (eta, float(th), float(xc))
     return best
 
 
 def full_kpis(sim_data, mfd=S.MFD) -> dict:
-    """Single-wavelength KPIs at lambda0: P_up, P_down, P_back (flux-referenced),
-    radiation angle + fiber overlap (best-fit tilted Gaussian) -> total CE."""
+    """Single-wavelength KPIs at lambda0: P_up, P_down, P_back, P_thru
+    (flux-referenced), radiation angle + fiber overlap (best-fit tilted
+    Gaussian) -> total CE. ``P_sum`` = up+down+back (the gated energy-budget
+    KPI); ``P_sum_total`` additionally counts the residual transmission past
+    the grating end, closing the budget to ~1 for the lossless stages."""
     fmon = sim_data["flux_up"].flux.coords["f"].values
     i0 = int(np.argmin(np.abs(fmon - FREQ0)))
     P_up_raw = float(sim_data["flux_up"].flux.values[i0])
@@ -293,6 +346,10 @@ def full_kpis(sim_data, mfd=S.MFD) -> dict:
     P_up = P_up_raw / P_inj
     P_down = P_down_raw / P_inj
     P_back = P_back_raw / P_inj
+    try:  # tolerate datasets from sims built without a flux_thru monitor
+        P_thru = float(sim_data["flux_thru"].flux.values[i0]) / P_inj
+    except Exception:
+        P_thru = None
 
     nf = sim_data["nearfield_above"]
     ey = nf.Ey.sel(f=FREQ0, method="nearest")
@@ -308,6 +365,8 @@ def full_kpis(sim_data, mfd=S.MFD) -> dict:
     eta_total = P_up * eta_shape
     return {"P_up": P_up, "P_down": P_down, "P_back": P_back,
             "P_sum": P_up + P_down + P_back,
+            "P_thru": P_thru,
+            "P_sum_total": (P_up + P_down + P_back + P_thru) if P_thru is not None else None,
             "theta_deg": theta, "overlap": eta_shape, "xc": xc,
             "eta_total": eta_total,
             "eta_dB": float(10 * np.log10(eta_total)) if eta_total > 0 else float("nan"),

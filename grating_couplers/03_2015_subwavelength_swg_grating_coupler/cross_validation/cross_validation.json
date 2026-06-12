@@ -1,28 +1,70 @@
 {
-  "title": "Independent cross-validation — fdtdx (JAX/GPU) vs tidy3d vs paper",
+  "title": "Independent cross-validation \u2014 fdtdx (JAX/GPU) vs tidy3d vs paper",
   "description": "A SECOND, independent FDTD engine (fdtdx, uniform-grid, JAX/GPU) reproduces the four design stages of the twin. Using a different solver (different mesh strategy, different code path, no shared postprocessing) guards against engine-specific bugs in the primary tidy3d twin. Agreement criterion: |fdtdx - tidy3d| within the FDTD method spread (<= 0.5 dB) AND fdtdx within tolerance of the paper. Results are cached (the fdtdx run needs a GPU pod); this is intentionally a separate runner so it is not re-run/re-shown with the per-stage validation.",
   "reference": "Benedikovic et al., Opt. Express 23(17), 22628 (2015); fdtdx port at voxel = 20 nm.",
   "engine_notes": {
-    "fdtdx": "JAX/GPU uniform-grid FDTD; git 0.6.1; voxel = 20 nm (220 nm Si = 11 cells). Axis convention x=propagation, y=lateral(periodic, 5 voxels), z=vertical; PML on x+z. Stage-4 mirror modeled as a high-sigma PEC-like block. Same Snyder-Love overlap as tidy3d.",
-    "convergence": "Time-converged (700->1800 fs flat). The uniform grid STAIRCASES the 718 nm / 0.55-duty grating, so CE scatters +-0.3 dB with voxel; not a bug, it is the uniform-grid limitation tidy3d avoids via subpixel/nonuniform meshing. 20 nm is the interactive default."
+    "fdtdx": "JAX FDTD; fdtdx 0.6.2; voxel = 20 nm (220 nm Si = 11 cells), sim_time = 1000 fs. Axis convention x=propagation, y=lateral(periodic, 5 voxels), z=vertical; PML on x+z. Stage-4 mirror modeled as a high-sigma PEC-like block. Same Snyder-Love overlap as tidy3d, incl. the 2026-06 V&V F5 fix (analytic infinite-line fiber normalization) and detectors widened to the grating +-2 um; numbers re-run headless on CPU JAX via verification_audit/run_fdtdx_cpu.py (6-13 min/stage).",
+    "convergence": "Time-converged (700->1800 fs flat). The uniform grid STAIRCASES the 718/810-nm, 0.55-duty grating, so CE scatters ~+-0.3 dB with voxel (stage 2 reads theta=26.5 deg vs 27); not a bug, it is the uniform-grid limitation tidy3d avoids via subpixel/nonuniform meshing."
   },
   "stages": [
-    {"stage": "stage_1_uniform_10deg", "kpi": "eta_dB",
-     "fdtdx": -4.82, "tidy3d": -5.11, "paper": -5.30, "tolerance": 0.5, "unit": "dB",
-     "extra": {"theta_deg": 10.5, "P_up": 0.403}},
-    {"stage": "stage_2_uniform_27deg", "kpi": "eta_dB",
-     "fdtdx": -2.61, "tidy3d": -2.44, "paper": -2.60, "tolerance": 0.5, "unit": "dB",
-     "extra": {"theta_deg": 26.5, "P_up": 0.646}},
-    {"stage": "stage_3_apodized_no_mirror", "kpi": "eta_dB",
-     "fdtdx": -2.04, "tidy3d": -2.03, "paper": -1.92, "tolerance": 0.5, "unit": "dB",
-     "extra": {"theta_deg": 27.0, "overlap": 0.899}},
-    {"stage": "stage_4_apodized_mirror", "kpi": "eta_dB",
-     "fdtdx": -0.93, "tidy3d": -0.91, "paper": -0.67, "tolerance": 0.5, "unit": "dB",
-     "extra": {"mirror": "PEC-like (lossless); tidy3d value is the robust ~50 nm Al"}}
+    {
+      "stage": "stage_1_uniform_10deg",
+      "kpi": "eta_dB",
+      "fdtdx": -5.06,
+      "tidy3d": -5.29,
+      "paper": -5.3,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "extra": {
+        "theta_deg": 10.5,
+        "P_up": 0.417
+      }
+    },
+    {
+      "stage": "stage_2_uniform_27deg",
+      "kpi": "eta_dB",
+      "fdtdx": -2.82,
+      "tidy3d": -2.47,
+      "paper": -2.6,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "extra": {
+        "theta_deg": 26.5,
+        "P_up": 0.655
+      }
+    },
+    {
+      "stage": "stage_3_apodized_no_mirror",
+      "kpi": "eta_dB",
+      "fdtdx": -2.12,
+      "tidy3d": -2.04,
+      "paper": -1.92,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "extra": {
+        "theta_deg": 27.0,
+        "overlap": 0.872
+      }
+    },
+    {
+      "stage": "stage_4_apodized_mirror",
+      "kpi": "eta_dB",
+      "fdtdx": -0.97,
+      "tidy3d": -0.91,
+      "paper": -0.67,
+      "tolerance": 0.5,
+      "unit": "dB",
+      "extra": {
+        "mirror": "PEC-like (lossless); tidy3d value is the robust ~50 nm Al"
+      }
+    }
   ],
   "explicit_microstructure": {
-    "description": "A full explicit-microstructure run (real Si pillars + air holes, one lateral sub-period, Bloch-periodic) of the uniform-10 deg stage. NOT the paper's method (which homogenizes); a method cross-check. It exposes a limitation of BOTH the paper's and the twin's homogenized model: Lambda_SWG = 450 nm is ABOVE the back-reflection Bragg bound (~323 nm), so the real SWG is not deeply subwavelength and shows strong back-reflection (~36 %) that an isotropic scalar n_SWG cannot capture. Data: explicit_microstructure_result.json.",
-    "P_up": 0.27, "P_down": 0.37, "P_back": 0.36, "theta_deg": 4.5,
+    "description": "A full explicit-microstructure run (real Si pillars + air holes, one lateral sub-period, Bloch-periodic) of the uniform-10 deg stage. NOT the paper's method (which homogenizes); a method cross-check. It exposes a limitation of BOTH the paper's and the twin's homogenized model: Lambda_SWG = 450 nm is ABOVE the back-reflection Bragg bound (~323 nm), so the real SWG is not deeply subwavelength and shows strong back-reflection (~46 %; the pre-remediation run read ~36 % because the access-waveguide end-facet artifact masked part of it) that an isotropic scalar n_SWG cannot capture. Data: explicit_microstructure_result.json.",
+    "P_up": 0.22,
+    "P_down": 0.32,
+    "P_back": 0.46,
+    "theta_deg": 4.5,
     "note": "Energy-conserving (P_sum ~ 1.00). The large P_back is the physical effect the homogenization misses; likely contributes to the paper's measured-vs-FDTD differences."
   }
 }

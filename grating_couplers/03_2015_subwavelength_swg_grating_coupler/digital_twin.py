@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.23.6"
+__generated_with = "0.23.9"
 app = marimo.App(width="medium")
 
 
@@ -75,58 +75,54 @@ def _(R, mo):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Overview — the physics and the decoupled-2D method
+    mo.md(r"""
+    ## Overview — the physics and the decoupled-2D method
 
-        The reported efficiencies are **not** a single 3-D FDTD number; they are
-        the endpoint of the paper's *decoupled* two-step method, which this twin
-        follows faithfully:
+    The reported efficiencies are **not** a single 3-D FDTD number; they are
+    the endpoint of the paper's *decoupled* two-step method, which this twin
+    follows faithfully:
 
-        1. **Lateral synthesis (stage 0).** Each subwavelength-grating (SWG)
-           trench — Si pillars separated by air holes of width *G* at sub-pitch
-           Λ_SWG = 450 nm — is homogenized to a single scalar index **n_SWG**.
-           Larger holes → lower n_SWG; this is the apodization knob.
-        2. **Longitudinal solve, 2-D (stages 1–4).** The coupler becomes a 1-D
-           grating along the propagation axis, alternating
-           `[SWG trench (n_SWG) | Si tooth]`, solved in 2-D. (The solver uses its
-           own internal axes — propagation = x, vertical = z; the paper draws
-           propagation = z, vertical = y, see Fig. 1. Same geometry, relabeled.)
-           Every trench is a homogeneous block.
+    1. **Lateral synthesis (stage 0).** Each subwavelength-grating (SWG)
+       trench — Si pillars separated by air holes of width *G* at sub-pitch
+       Λ_SWG = 450 nm — is homogenized to a single scalar index **n_SWG**.
+       Larger holes → lower n_SWG; this is the apodization knob.
+    2. **Longitudinal solve, 2-D (stages 1–4).** The coupler becomes a 1-D
+       grating along the propagation axis, alternating
+       `[SWG trench (n_SWG) | Si tooth]`, solved in 2-D. (The solver uses its
+       own internal axes — propagation = x, vertical = z; the paper draws
+       propagation = z, vertical = y, see Fig. 1. Same geometry, relabeled.)
+       Every trench is a homogeneous block.
 
-        **Flow of information.** stage 0 → `n_SWG` → stage 1 (θ=10°, the BOX
-        reflection is *out of phase* → −5.3 dB) → stage 2 (re-point to θ=27°,
-        reflection *in phase* → −2.6 dB, no mirror) → stage 3 (apodize the beam
-        toward the fiber Gaussian → −1.92 dB) → stage 4 (+ backside Al mirror
-        recycles the down-power → sub-decibel).
+    **Flow of information.** stage 0 → `n_SWG` → stage 1 (θ=10°, the BOX
+    reflection is *out of phase* → −5.3 dB) → stage 2 (re-point to θ=27°,
+    reflection *in phase* → −2.6 dB, no mirror) → stage 3 (apodize the beam
+    toward the fiber Gaussian → −1.92 dB) → stage 4 (+ backside Al mirror
+    recycles the down-power → sub-decibel).
 
-        **Key equations (reproduced symbolically, not curve-fit):**
+    **Key equations (reproduced symbolically, not curve-fit):**
 
-        | equation | role |
-        |---|---|
-        | $n_c\sin\theta = n_{\rm eff} - \lambda/\Lambda_z$ | phase matching (sets θ) |
-        | $n_{\rm TE}^2 = f\,n_{\rm Si}^2 + (1-f)\,n_{\rm air}^2$ | Rytov EMT (context bound on n_SWG) |
-        | $\Lambda_{\rm SWG} < \lambda/(2 n_{\rm eff})$ | back-reflection Bragg bound |
+    | equation | role |
+    |---|---|
+    | $n_c\sin\theta = n_{\rm eff} - \lambda/\Lambda_z$ | phase matching (sets θ) |
+    | $n_{\rm TE}^2 = f\,n_{\rm Si}^2 + (1-f)\,n_{\rm air}^2$ | Rytov EMT (context bound on n_SWG) |
+    | $\Lambda_{\rm SWG} < \lambda/(2 n_{\rm eff})$ | back-reflection Bragg bound |
 
-        **Conventions that are easy to get wrong (and were):** period phase is
-        `[trench | tooth]` (trench first; the grating ends on Si); DC_z = 0.55 is
-        the Si-**tooth** fill fraction (not the gap); n_SWG = 2.40 is the
-        *operational* index — bracketed by the synthesis methods (perpendicular
-        ~1.6 → vertically-confined slab ~2.2 → bulk EMT ~2.8) and pinned by the
-        radiation angle.
-        """
-    )
+    **Conventions that are easy to get wrong (and were):** period phase is
+    `[trench | tooth]` (trench first; the grating ends on Si); DC_z = 0.55 is
+    the Si-**tooth** fill fraction (not the gap); n_SWG = 2.40 is the
+    *operational* index — bracketed by the synthesis methods (perpendicular
+    ~1.6 → vertically-confined slab ~2.2 → bulk EMT ~2.8) and pinned by the
+    radiation angle.
+    """)
     return
 
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ---
-        ## 1 · Verification summary (source-to-code)
-        """
-    )
+    mo.md(r"""
+    ---
+    ## 1 · Verification summary (source-to-code)
+    """)
     return
 
 
@@ -181,19 +177,17 @@ def _(FLAGSHIP, SCH, mo):
 
 
 @app.cell
-def _(R, mo):
-    mo.md(
-        r"""
-        **Stage 0 — synthesizing n_SWG.** The single most consequential parameter.
-        The closed-form synthesis methods **bracket** it (perpendicular branch
-        ~1.6 → vertically-confined slab ~2.2 → bulk EMT ~2.8); no single recipe
-        lands exactly on 2.40 (the paper underspecifies it). The operational
-        **n_SWG = 2.40** is pinned by the radiation angle (Λ_z = 718 nm → 10.5° in
-        stage 1) and reproduces the up/down directionality. The naive
-        microstructure-TE solve (~1.6) is the cross-layer confinement value and
-        must **not** be used directly.
-        """
-    )
+def _(mo):
+    mo.md(r"""
+    **Stage 0 — synthesizing n_SWG.** The single most consequential parameter.
+    The closed-form synthesis methods **bracket** it (perpendicular branch
+    ~1.6 → vertically-confined slab ~2.2 → bulk EMT ~2.8); no single recipe
+    lands exactly on 2.40 (the paper underspecifies it). The operational
+    **n_SWG = 2.40** is pinned by the radiation angle (Λ_z = 718 nm → 10.7° in
+    stage 1) and reproduces the up/down directionality. The naive
+    microstructure-TE solve (~1.6) is the cross-layer confinement value and
+    must **not** be used directly.
+    """)
     return
 
 
@@ -211,7 +205,9 @@ def _(SCH):
 
 @app.cell
 def _(mo):
-    mo.md(r"""**Stage 3/4 apodization chirp** (n_SWG and Λ_z both chirp; θ held at 27°):""")
+    mo.md(r"""
+    **Stage 3/4 apodization chirp** (n_SWG and Λ_z both chirp; θ held at 27°):
+    """)
     return
 
 
@@ -223,12 +219,10 @@ def _(FLAGSHIP, SCH):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ---
-        ## 2 · Validation summary (code-to-reality)
-        """
-    )
+    mo.md(r"""
+    ---
+    ## 2 · Validation summary (code-to-reality)
+    """)
     return
 
 
@@ -269,15 +263,14 @@ def _(R, mo):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ### Fig. 2(a) — the BOX-thickness × angle map
-        Upward power P_up(t_BOX, θ) for the uniform coupler. The tilted
-        Fabry–Pérot fringes are the BOX/substrate cavity; the operating point sits
-        on a high-P_up band at **(t_BOX = 3 µm, θ = 27°)**. Twin matches the paper at
-        both operating points: **39 % @ 10°, 69 % @ 27°**.
-        """
-    )
+    mo.md(r"""
+    ### Fig. 2(a) — the BOX-thickness × angle map
+    Upward power P_up(t_BOX, θ) for the uniform coupler (fine 31 × 21 grid,
+    t_BOX = 3 µm on-grid). The tilted Fabry–Pérot fringes are the
+    BOX/substrate cavity; the operating point sits on a high-P_up band at
+    **(t_BOX = 3 µm, θ = 27°)**. Twin matches the paper at both operating
+    points: **37 % @ 10° (paper 39 %), 69 % @ 27° (paper 69 %)**.
+    """)
     return
 
 
@@ -289,13 +282,11 @@ def _(pair):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ### Fig. 2(b) — up/down spectra of the two uniform designs
-        Diffraction efficiency split into upward and substrate-bound power for the
-        10° and 27° uniform couplers across the band.
-        """
-    )
+    mo.md(r"""
+    ### Fig. 2(b) — up/down spectra of the two uniform designs
+    Diffraction efficiency split into upward and substrate-bound power for the
+    10° and 27° uniform couplers across the band.
+    """)
     return
 
 
@@ -313,11 +304,11 @@ def _(R, mo, pair):
             ### Fig. 3(a) — apodization optimization surface (no mirror)
             Coupling efficiency over **(number of apodized periods N_a, SWG-index
             range)**, plotted as the paper does it (CE in dB, red = best). The twin
-            reproduces the **peak value** (−1.93 dB / 64.1 % vs the paper's
+            reproduces the **peak value** (−1.96 dB / 63.7 % vs the paper's
             −1.92 dB / 64.3 %). The twin's surface maximum is at a *different*
             location (N_a = 20, range [2.80→1.80]) than the paper's chosen optimum
-            (N_a = 10, [2.80→2.20]), but the two points differ by only **0.11 dB**
-            (twin: −1.93 vs −2.05 dB) — the homogenized model does not resolve the
+            (N_a = 10, [2.80→2.20]), but the two points differ by only **0.10 dB**
+            (twin: −1.96 vs −2.06 dB) — the homogenized model does not resolve the
             location sharply.
             """
         ),
@@ -337,7 +328,7 @@ def _(R, mo, pair):
             CE(λ) for uniform-10°, uniform-27°, apodized (no mirror), and apodized +
             mirror. Curves order worst → best exactly as the paper, and the peaks
             fall near the design wavelength (1550–1557 nm in the twin; see the table).
-            The 3-dB bandwidths (67–71 nm) are a touch wider than the measured 60 nm,
+            The 3-dB bandwidths (64–70 nm) are a touch wider than the measured 60 nm,
             as expected for FDTD vs a fabricated device.
             """
         ),
@@ -354,7 +345,8 @@ def _(R, mo):
             r"""
             ### Stage 4 — modeling the backside mirror honestly
             Aluminium's skin depth at 1550 nm is ≈ 8 nm, so a **literal** 10-nm film
-            is only ~1.2 δ thick and genuinely ~7 % lossy (−1.27 dB) — an
+            is only ~1.2 δ thick and genuinely ~7 % lossy (−1.29 dB; ≈5 % absorbed
+            plus ≈2 % residual transmission) — an
             over-pessimistic outlier. The *fabricated* device was measured at
             −0.69 dB, i.e. it behaves as a **robust, near-lossless mirror** (~−0.9 dB
             in the twin). That is the defensible reproduction.
@@ -388,45 +380,47 @@ def _(R, mo, pair):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ---
-        ## 3 · Summary & known limitations
+    mo.md(r"""
+    ---
+    ## 3 · Summary & known limitations
 
-        **Progression (paper → twin), overall fiber-chip CE:**
-        −5.3 → −2.6 → −1.92 → −0.67 dB (paper) vs
-        **−5.11 → −2.44 → −2.03 → −0.91 dB** (twin, robust mirror). Per-stage |Δη|
-        is **0.19 / 0.16 / 0.11 / 0.24 dB** — every stage within the ±0.5 dB
-        tolerance, and the qualitative story is fully reproduced.
+    **Progression (paper → twin), overall fiber-chip CE:**
+    −5.3 → −2.6 → −1.92 → −0.67 dB (paper) vs
+    **−5.29 → −2.47 → −2.04 → −0.91 dB** (twin, robust mirror, after the
+    V&V remediation round — see `verification_audit/`). Per-stage |Δη|
+    is **0.01 / 0.13 / 0.12 / 0.24 dB** — every stage within the ±0.5 dB
+    tolerance, and the qualitative story is fully reproduced.
 
-        **Residuals are understood, not mysterious:**
+    **Residuals are understood, not mysterious:**
 
-        - **Homogenization limit.** Λ_SWG = 450 nm is *above* the back-reflection
-          Bragg bound (= λ/(2 n_eff) ≈ 323 nm at n_eff = 2.40), so the real SWG is
-          not deeply subwavelength. The explicit-microstructure cross-check shows
-          **~36 % back-reflection** that an isotropic scalar n_SWG — the paper's
-          method *and* this twin — cannot capture (the paper reports ~6 %
-          back-reflection into the waveguide). The same limit makes the Fig. 3(a)
-          surface max and the paper's chosen optimum indistinguishable to 0.11 dB.
-        - **Method spread.** n_SWG = 2.40 reproduces the radiation angle (10.5° vs
-          10°) and the efficiency (−5.11 vs −5.3 dB) within tolerance, but no single
-          closed-form synthesis lands exactly on 2.40 (it is bracketed 1.5–2.8) —
-          an effective-index-method vs FDTD spread, consistent with the per-stage Δη.
-        - **Mirror idealization.** The nominal 10-nm Al film is only ~1.2 power skin
-          depths thick (δ ≈ 8 nm) and absorbs 7.6 % of the energy (−1.27 dB); the
-          fabricated device measured −0.69 dB, i.e. behaved as a robust near-lossless
-          mirror, so the robust ~50-nm result (−0.91 dB) is the defensible twin value.
+    - **Homogenization limit.** Λ_SWG = 450 nm is *above* the back-reflection
+      Bragg bound (= λ/(2 n_eff) ≈ 323 nm at n_eff = 2.40), so the real SWG is
+      not deeply subwavelength. The explicit-microstructure cross-check shows
+      **~46 % back-reflection** that an isotropic scalar n_SWG — the paper's
+      method *and* this twin — cannot capture (the paper reports ~6 %
+      back-reflection into the waveguide). The same limit makes the Fig. 3(a)
+      surface max and the paper's chosen optimum indistinguishable to ~0.1 dB.
+    - **Method spread.** n_SWG = 2.40 reproduces the radiation angle (10.7° vs
+      10°) and the efficiency (−5.29 vs −5.3 dB), but no single
+      closed-form synthesis lands exactly on 2.40 (it is bracketed 1.5–2.8) —
+      an effective-index-method vs FDTD spread, consistent with the per-stage Δη.
+    - **Mirror idealization.** The nominal 10-nm Al film is only ~1.2 power skin
+      depths thick (δ ≈ 8 nm) and loses ~7 % of the energy (−1.29 dB; ≈5 %
+      absorbed + ≈2 % residual transmission); the
+      fabricated device measured −0.69 dB, i.e. behaved as a robust near-lossless
+      mirror, so the robust ~50-nm result (−0.91 dB) is the defensible twin value.
 
-        **Independent cross-check.** A second FDTD engine (fdtdx, JAX/GPU) reproduces
-        all four stages within ±0.3 dB (max |Δ| = 0.29 dB) — see `cross_validation/`.
-        The explicit-microstructure run there exposes the ~36 % back-reflection the
-        homogenized method misses.
+    **Independent cross-check.** A second FDTD engine (fdtdx, JAX) reproduces
+    all four stages within ±0.35 dB of the twin (max |Δ| on stage 2, the
+    documented 20-nm uniform-grid staircase; both engines agree on the stage-1
+    back-reflection to three figures) — see `cross_validation/`.
+    The explicit-microstructure run there exposes the ~46 % back-reflection the
+    homogenized method misses.
 
-        See `README.md` for how to run everything; `validate.py` re-checks every
-        stage in one shot and `cross_validation/cross_validate.py` the cross-tool
-        agreement.
-        """
-    )
+    See `README.md` for how to run everything; `validate.py` re-checks every
+    stage in one shot and `cross_validation/cross_validate.py` the cross-tool
+    agreement.
+    """)
     return
 
 

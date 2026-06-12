@@ -204,7 +204,12 @@ def _overlap(LAMBDA0, MFD_UM, Z0, np):
         Ey_n, Hx_n = Ey / np.sqrt(P_sim), Hx / np.sqrt(P_sim)
         Ef = np.exp(-((x - xc) * ct / (mfd / 2.0)) ** 2) * np.exp(1j * k0 * st * (x - xc))
         Hf = -(ct / Z0) * n_clad * Ef
-        P_f = 0.5 * np.real(np.trapezoid(-Ef * np.conj(Hf), x))
+        # Analytic fiber power on the INFINITE line (same convention as the
+        # tidy3d twin): 0.5*(ct n/Z0)*(w0/ct)*sqrt(pi/2), w0 = mfd/2 — the
+        # tilt factors cancel. (A numeric normalization on the truncated
+        # detector window would inflate the overlap whenever the Gaussian
+        # tail leaves the window.)
+        P_f = 0.5 * n_clad * (mfd / 2.0) * np.sqrt(np.pi / 2.0) / Z0
         Ef_n, Hf_n = Ef / np.sqrt(P_f), Hf / np.sqrt(P_f)
         num = np.trapezoid(Ey_n * np.conj(Hf_n) + np.conj(Ef_n) * Hx_n, x)
         return float((1.0 / 16.0) * np.abs(num) ** 2)
@@ -364,8 +369,10 @@ def _build(
         z_down = (SUB_THICK + 0.3e-6) if add_mirror else 0.4e-6
         gc_xmid = LEAD_IN + grating_L / 2.0
 
-        def zflux(name, z_abs):  # horizontal plane ⊥ vertical z, spanning x over the grating
-            d = fdtdx.PoyntingFluxDetector(name=name, partial_real_shape=(grating_L, None, None),
+        def zflux(name, z_abs):  # horizontal plane ⊥ vertical z, spanning the grating ±2 um
+            # (±2 um margins match the tidy3d twin's monitor convention so the
+            # tilted beam's tails are not clipped)
+            d = fdtdx.PoyntingFluxDetector(name=name, partial_real_shape=(grating_L + 4.0e-6, None, None),
                                            partial_grid_shape=(None, None, 1), direction="+",
                                            switch=fdtdx.OnOffSwitch(fixed_on_time_steps=last))
             constraints.append(d.place_relative_to(volume, axes=(1, 2), own_positions=(0, -1),
@@ -378,7 +385,7 @@ def _build(
         zflux("flux_up", z_up)
         zflux("flux_down", z_down)
 
-        nf = fdtdx.PhasorDetector(name="nf", partial_real_shape=(grating_L, None, None),
+        nf = fdtdx.PhasorDetector(name="nf", partial_real_shape=(grating_L + 4.0e-6, None, None),
                                   partial_grid_shape=(None, None, 1),
                                   wave_characters=[fdtdx.WaveCharacter(wavelength=wavelength)],
                                   components=("Ey", "Hx"), reduce_volume=False,
