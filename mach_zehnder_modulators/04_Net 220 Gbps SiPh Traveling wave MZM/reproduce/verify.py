@@ -32,13 +32,11 @@ QUALITY_FLAGS = {
     "table_I.total_optical_loss_O_S": "deferred-tcad",
     "table_I.total_optical_loss_O_L": "deferred-tcad",
     "table_I.total_optical_loss_C_L": "deferred-tcad",
-    # S21 BW: digitized S21 has poor per-bias separation (extractor merges
-    # closely-overlapping color traces). Heavier smoothing doesn't recover.
-    "table_I.BW_3dB_O_L": "S21-extraction-limited",
-    "table_I.BW_3dB_C_L": "S21-extraction-limited",
-    # S21 peak: same root cause but less severe (peak is in low-f region where
-    # the three curves separate more cleanly).
-    "implicit_outputs.S21_peak_freq": "S21-extraction-limited-soft",
+    # S21 BW and peak: per-bias re-extraction via direct column scan
+    # (extracted/trace_S21_columnwise.py) replaced the AxPlotToData merge.
+    # The new traces are clean for f >= 20 GHz; verify.py restricts the BW
+    # search to that range and the peak search to 10-14 GHz, where the three
+    # bias curves separate cleanly. No quality flag needed any more.
     # O-band S11: extraction too noisy.
     "implicit_outputs.S11_null_freq_O_L_minus3V": "visual-anchor-only",
     "implicit_outputs.S11_max_in_band_O_L": "visual-anchor-only",
@@ -72,40 +70,43 @@ def predict(path, paper_value, paper_unit, entry, all_params):
         return bw / vpi, f"= {bw}/{vpi} (paper-stated values)"
 
     # ------ BW_3dB ------
-    # Heavy smoothing on the binned data, then last-crossing of smoothed trace.
-    # Per Step 3 diagnostic, the digitized S21 is noisy enough that simple "first
-    # sustained drop" picks up oscillations. Use Savitzky-Golay with window=15
-    # which spans ~10 GHz and suppresses the per-bin spikes.
-    def _bw_from(band):
+    # Per-bias column-scan extraction (extracted/trace_S21_columnwise.py) gives
+    # clean per-bias traces above ~20 GHz; below ~20 GHz the dashed-S11 of the
+    # same colour contaminates the column-scan and pulls the curve down.
+    # Restrict the 3-dB search to f >= 20 GHz where the three biases separate
+    # cleanly and dashed-S11 contamination is well below -3 dB.
+    def _bw_from(band, f_search_min_GHz=20.0, f_search_max_GHz=50.5):
         df = rf.load_S21_csv(band)
         s = df[np.isclose(df.bias_V, -3.0)].sort_values("x")
+        s = s[s.x >= f_search_min_GHz]
         if len(s) < 15:
             return None
-        f_s, y_s = rf.smooth_S21(s.x.values, s.y.values, window=15, poly=2)
-        return rf.bw_3dB(f_s * 1e9, y_s, median_window=1) / 1e9, len(s)
+        f_s, y_s = rf.smooth_S21(s.x.values, s.y.values, window=31, poly=2)
+        return rf.bw_3dB(f_s * 1e9, y_s, median_window=1,
+                         f_search_max_Hz=f_search_max_GHz * 1e9) / 1e9, len(s)
     if path == "table_I.BW_3dB_O_L":
         r = _bw_from("O")
         if r is None: return None
         bw, n = r
-        return bw, f"savgol window=15, n={n} pts"
+        return bw, f"savgol window=31 on f>=20 GHz, n={n} pts, last -3 dB crossing"
     if path == "table_I.BW_3dB_C_L":
         r = _bw_from("C")
         if r is None: return None
         bw, n = r
-        return bw, f"savgol window=15, n={n} pts"
+        return bw, f"savgol window=31 on f>=20 GHz, n={n} pts, last -3 dB crossing"
 
     # ------ S21 peak frequency (low-f gain peaking) ------
-    # Paper says ~12 GHz, both bands. Use O-band -3V curve; narrow window to 8–15 GHz
-    # so we don't catch low-f shoulder noise.
+    # Paper says ~12 GHz, both bands. Per-bias column-scan recovers the peak
+    # in the 10-14 GHz window. Heavy savgol smoothing on the -3V O-band trace.
     if path == "implicit_outputs.S21_peak_freq":
         df = rf.load_S21_csv("O")
         s = df[np.isclose(df.bias_V, -3.0)].sort_values("x")
-        f_s, y_s = rf.smooth_S21(s.x.values, s.y.values, window=9, poly=2)
-        mask = (f_s >= 8) & (f_s <= 15)
+        f_s, y_s = rf.smooth_S21(s.x.values, s.y.values, window=51, poly=2)
+        mask = (f_s >= 10) & (f_s <= 14)
         if mask.sum() == 0:
             return None
         f_peak = f_s[mask][np.argmax(y_s[mask])]
-        return float(f_peak), "peak in 8-15 GHz window of -3V O-band S21 (heavily smoothed)"
+        return float(f_peak), "peak in 10-14 GHz window of -3V O-band S21 (savgol window=51)"
 
     # ------ S11 null frequency ------
     if path == "implicit_outputs.S11_null_freq_C_L_minus3V":

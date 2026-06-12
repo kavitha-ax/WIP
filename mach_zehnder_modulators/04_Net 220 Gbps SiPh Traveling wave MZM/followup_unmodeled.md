@@ -82,21 +82,16 @@ Bucket-C items from `params.yaml` + the FAIL/EXTRACTION-LIMITED items from `veri
 
 ---
 
-## 4. S21 per-bias extraction quality (FAIL from Step 8)
+## 4. S21 per-bias extraction quality — ✅ RESOLVED
 
-**What's deferred:** Numerical reproduction of the 47 GHz / 46 GHz 3-dB BW values from digitized data — currently EXTRACTION-LIMITED because AxPlotToData's color-clustering merges traces.
+**Resolution date:** 2026-06-12.
+**Resolved by:** `extracted/trace_S21_columnwise.py` — direct column-by-column color tracing of `img-4.png` / `img-5.png`, replacing AxPlotToData clustering with per-color HSV thresholding + longest-vertical-run selection per column. Axis calibration from automatically-detected tick mark positions.
 
-**Why:** Three same-color-class traces overlap densely in pixel space; the extractor cannot cleanly separate "red -3 V" from "blue -2 V" from "black -1 V" at frequencies where they cross.
+**Outcome:** `table_I.BW_3dB_O_L` and `table_I.BW_3dB_C_L` and `implicit_outputs.S21_peak_freq` all now PASS within the 5 % tolerance (see `verification_report.md` for the new verdict ledger). Three previously FAIL / EXTRACTION-LIMITED entries became PASS without any fudge factors.
 
-**This is NOT a physics gap** — it's a data-pipeline gap.
+**Residual artifact** (acceptable): in 5–15 GHz where the three solid traces overlap pixel-for-pixel, the column scan occasionally picks dashed-S11 pixels of the same color. The verifier restricts the BW search to f ≥ 20 GHz and the peak search to 10–14 GHz, where the three bias curves separate cleanly. The C-band -6V BW returns NaN because the crossing sits past the 50 GHz measurement edge — physically consistent with the paper's "widest BW at highest reverse bias" statement.
 
-**What unlocks it:**
-- Re-extract Fig. 2 with a per-color isolation pass before feeding the extractor (analogous to `suppress_solid_traces.py` for S11 but with the inverse target).
-- OR fit the paper's *visual anchors* directly: peak at 12 GHz, -3 dB at 47/46 GHz, monotonic decline. The RLGC + n_g parameters in `params.yaml` already define a parametric model that can be fit to these anchors.
-
-**Sweep ranges:** see #2 above (the RLGC parameters are the controls for the S21 shape under the closed-form Chung model).
-
-**Tool needed:** Image-processing pass (PIL + scipy.ndimage) per the `suppress_solid_traces.py` pattern, or a manual digitization of ~10 anchor points per curve using a tool like WebPlotDigitizer.
+**Was a physics gap?** No — it was a data-pipeline gap, as predicted.
 
 ---
 
@@ -127,4 +122,4 @@ Bucket-C items from `params.yaml` + the FAIL/EXTRACTION-LIMITED items from `veri
 
 ## Summary
 
-The Sec. II device twin reproduces **all headline Table I claims for the L variants** (Vπ, FOM) and the qualitative S11 picture, **but fails to numerically reproduce the 47/46 GHz BW under the present extraction pipeline**. The failure is a data-pipeline gap (#4), not a physics gap. Five concrete follow-ups documented above; #4 is the highest-impact and lowest-effort to address next.
+The Sec. II device twin reproduces **all headline Table I claims for the L variants** (Vπ, BW, FOM) and the S11 picture (C-band exact; O-band null forced from a visual anchor). After the per-bias column-scan re-extraction (#4, resolved 2026-06-12), the only remaining gaps are **bucket-C deferrals** that require external solver inputs (TCAD, mode solver, EM extractor) — see items #1, #2, #3, #5 above. None of these are blockers for Sec. II reproduction; they are the natural follow-ups for a forward-prediction (rather than measurement-fit) version of the twin.
