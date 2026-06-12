@@ -68,36 +68,35 @@ def S11_dB(f_Hz, length_m, R, L, G, C, Z_OCT, Z_0=50.0):
 def EO_S21_chung(f_Hz, length_m, R, L, G, C, Z_OCT, n_g_opt, Z_0=50.0):
     """Rigorous traveling-wave EO transfer function with source/load reflection.
 
-    Following Chung 2010 (Eqs. 12–14 of that paper, slightly cleaned-up notation):
+    Following Chung 2010 / Pozar conventions:
 
-      Γ_S = (Z_c - Z_0) / (Z_c + Z_0)        # source-to-line reflection
-      Γ_L = (Z_OCT - Z_c) / (Z_OCT + Z_c)    # line-to-OCT reflection
+      Γ_S = (Z_0 - Z_c) / (Z_0 + Z_c)        # reflection of a back-travelling wave
+                                              # off the source impedance Z_0
+      Γ_L = (Z_OCT - Z_c) / (Z_OCT + Z_c)    # reflection of forward wave off OCT
       β_opt = n_g_opt · ω / c
 
+    Sanity check on the leading factor: voltage launched onto the line at the
+    source plane is V_S · Z_c/(Z_0 + Z_c) (voltage divider). With Γ_S defined
+    as above, V_launched = V_S · (1 - Γ_S)/2 ✓.
+
     Forward and backward microwave waves on the line each induce optical
-    modulation; integrating the phase contribution along L gives the
-    forward/backward Chung kernels F±(L) where:
+    modulation; integrating along L gives the kernels:
 
-      F_plus  = (1 - exp(-(γ - jβ_opt)·L)) / ((γ - jβ_opt)·L)
-      F_minus = (1 - exp(-(γ + jβ_opt)·L)) / ((γ + jβ_opt)·L)
+      F_plus  = (1 - exp(-(γ - jβ_opt)·L)) / ((γ - jβ_opt)·L)   # co-propagating
+      F_minus = (1 - exp(-(γ + jβ_opt)·L)) / ((γ + jβ_opt)·L)   # counter-prop
 
-    The total EO response (normalized) is:
+    Multi-reflection geometric series (waves bounce S↔L indefinitely):
 
-      m(f) = (1 / (1 - Γ_S·Γ_L·exp(-2γL))) · ( F_plus + Γ_L·exp(-γL)·F_minus )
-             · (1 - Γ_S)/2
-
-    The leading (1-Γ_S)/2 accounts for the voltage actually launched into the
-    line from a Z_0-source feeding Z_c. The denominator captures the infinite
-    series of back-and-forth reflections between source and load that produce
-    the low-frequency peaking. Returns a complex array.
+      m(f) = (1 - Γ_S)/2 · 1/(1 - Γ_S·Γ_L·exp(-2γL))
+             · ( F_plus + Γ_L · exp(-γL) · F_minus )
     """
     omega = 2.0 * np.pi * np.asarray(f_Hz, dtype=float)
     gamma, Z_c = gamma_Z(f_Hz, R, L, G, C)
     beta_opt = n_g_opt * omega / C0
     gL = gamma * length_m
 
-    # Reflection coefficients
-    Gamma_S = (Z_c - Z_0) / (Z_c + Z_0)
+    # Reflection coefficients (Pozar convention)
+    Gamma_S = (Z_0 - Z_c) / (Z_0 + Z_c)
     Gamma_L = (Z_OCT - Z_c) / (Z_OCT + Z_c)
 
     # Forward / backward kernels (avoid division by zero when arg → 0)
