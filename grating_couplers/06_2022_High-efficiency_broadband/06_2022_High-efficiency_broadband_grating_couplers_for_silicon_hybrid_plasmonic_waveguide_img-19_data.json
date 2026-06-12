@@ -1,0 +1,57 @@
+{
+  "series_points": [
+    {
+      "series_unique_id": 0,
+      "points": [
+        {
+          "x_value": 1454.0,
+          "y_value": 0.2873
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.2886
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07729
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07597
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.3943
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07597
+        },
+        {
+          "x_value": 1455.0,
+          "y_value": 0.2886
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.2886
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07729
+        },
+        {
+          "x_value": 1455.0,
+          "y_value": 0.07729
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07597
+        },
+        {
+          "x_value": 1454.0,
+          "y_value": 0.07729
+        }
+      ]
+    }
+  ]
+}
